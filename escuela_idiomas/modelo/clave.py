@@ -4,7 +4,7 @@ Referencias: construccion03.py (contador como atributo de clase),
 construccion09.py (@classmethod / @staticmethod), thread07.py (sincronización).
 """
 
-import threading
+import threading,re
 from typing import ClassVar
 
 
@@ -17,8 +17,9 @@ class Clave:
     @staticmethod
     def es_valida(texto: str) -> bool:
         """``True`` si ``texto`` tiene la forma ``ABC-0001``."""
-        # TODO E03: implementar `Clave.es_valida`
-        raise NotImplementedError
+        patron = r"[A-Z]{3}-[0-9]{4}"
+        # HECHO TODO E03: implementar `Clave.es_valida`
+        return re.fullmatch(patron, texto) is not None
 
     @classmethod
     def siguiente(cls, prefijo: str) -> str:
@@ -27,8 +28,18 @@ class Clave:
         Raises:
             ValueError: si el prefijo no son 3 letras mayúsculas.
         """
-        # TODO E03: implementar `Clave.siguiente`
-        raise NotImplementedError
+        # HECHO TODO E03: implementar `Clave.siguiente`
+        if re.fullmatch(r"[A-Z]{3}", prefijo) is None:
+            raise ValueError("El prefijo debe contener exactamente 3 letras mayúsculas")
+        with cls._candado:
+            numero=cls._contadores.get(prefijo,0)+1
+            if numero > 9999:
+                raise ValueError("Se agotaron las claves para este prefijo")
+
+            cls._contadores[prefijo]=numero
+            return f"{prefijo}-{numero:04d}"
+
+
 
     @classmethod
     def registrar(cls, clave: str) -> None:

@@ -8,7 +8,9 @@ y cómo lo comprobaste. Sin bitácora, todo código se considera no declarado.
 
 | # | Fecha | Grupo | Herramienta | Qué pediste (resumen del prompt) | Qué aceptaste / rechazaste / modificaste y por qué | Evidencia de verificación (prueba, mypy, traza, ejecución) |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 1 | 17-11-26|E02|Chat gpt |Redondear en python |Acepte usar round| |
+| 2 | 17-11-26|E02|Chat gpt |Revisa la implementación |Revisa la implementación y adjunte el código | |
+| 3  |17-11-26|E03|Chat gpt|¿Comó evaluar un texto con una expresion regular en python? y ¿Cúal es la mejor forma de validar que un texto cumpla con un formato en  python?| | |
 
 ## 2. Contraejemplos: errores del LLM que detectaste (mínimo 3)
 

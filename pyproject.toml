@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Miniproyecto: Escuela de idiomas (Tecnologías de Programación, TecNM-ITO)"
 requires-python = ">=3.13"
 # TODO E01: escribe tu nombre y correo institucional
-authors = [{ name = "Tu nombre" }]
+authors = [{ name = "Luis Vargas ", email="M21011056@orizaba.tecnm.mx" }]
 dependencies = []
 
 [project.optional-dependencies]

@@ -10,5 +10,9 @@ PROYECTO = "Escuela de idiomas"
 
 def info() -> dict[str, str]:
     """Metadatos del proyecto mostrados por la UI y el README."""
-    # TODO E01: implementar `info`
-    raise NotImplementedError
+    return {
+        "nombre": "Sistema de Gestión",
+        "version": "1.0.0",
+        "autor": "Luis Vargas",
+        "descripcion": "Sistema desarrollado en Python"
+    }
