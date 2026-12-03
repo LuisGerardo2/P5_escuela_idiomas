@@ -9,6 +9,7 @@ p10_match.py (``match``).
 from abc import abstractmethod
 from typing import ClassVar
 
+from . import contrato
 from .clave import Clave
 from .contrato import Tarifable
 
@@ -20,36 +21,41 @@ class Curso(Tarifable):
 
     def __init__(self, nombre: str, precio_base: float, clave: str | None = None) -> None:
         """Inicializa nombre, precio base y clave (se genera si es ``None``)."""
-        # TODO E04: implementar `Curso.__init__`
-        raise NotImplementedError
+        # HECHO TODO E04: implementar `Curso.__init__`
+        self.__clave = clave  # Privado por name mangling
+        self._nombre = nombre  # Protegido por convención
+        self._precio_base = precio_base  # Protegido por convención
 
     @property
     def clave(self) -> str:
         """Identidad inmutable (solo lectura)."""
-        # TODO E04: implementar `Curso.clave`
-        raise NotImplementedError
+        # HECHO TODO E04: implementar `Curso.clave`
+        return self.__clave
 
     @property
     def nombre(self) -> str:
         """Nombre descriptivo, no vacío."""
-        # TODO E04: implementar `Curso.nombre`
-        raise NotImplementedError
+        # HECHO TODO E04: implementar `Curso.nombre`
+        return self._nombre
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
-        # TODO E04: implementar `Curso.nombre`
-        raise NotImplementedError
+        #HECHO TODO E04: implementar `Curso.nombre`
+        if not valor.strip():
+            raise ValueError("Nombre vacío")
+        self._nombre = valor.strip()
 
     @property
     def precio_base(self) -> float:
         """Precio base por día, estrictamente positivo."""
-        # TODO E04: implementar `Curso.precio_base`
-        raise NotImplementedError
-
+        # HECHO TODO E04: implementar `Curso.precio_base`
+        return self._precio_base
     @precio_base.setter
     def precio_base(self, valor: float) -> None:
-        # TODO E04: implementar `Curso.precio_base`
-        raise NotImplementedError
+        # HECHO TODO E04: implementar `Curso.precio_base`
+        if not valor > 0:
+            raise ValueError("Precio inválido")
+        self._precio_base = valor
 
     @property
     def tipo(self) -> str:
@@ -70,13 +76,13 @@ class Curso(Tarifable):
 
     def _calcular(self, dias: int) -> float:
         """Tarifa del subtipo por ``dias`` (fórmula: §6 del DOCX, por deducir)."""
-        # TODO E04: implementar `Curso._calcular`
-        raise NotImplementedError
+        #HECHO TODO E04: implementar `Curso._calcular`
+        return contrato.redondear(self.precio_base * dias * self.factor() * (1 + self.recargo()))
 
     def copiar(self) -> "Curso":
         """Crea un objeto equivalente con clave NUEVA (identidad distinta)."""
-        # TODO E05: implementar `Curso.copiar`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `Curso.copiar`
+        return self.crear(self.tipo, self.nombre, self.precio_base, self.valor_atributo())
 
     @staticmethod
     def crear(prefijo: str, nombre: str, precio_base: float, valor: int, clave: str | None = None) -> "Curso":
@@ -85,8 +91,12 @@ class Curso(Tarifable):
         Raises:
             ValueError: si el prefijo no corresponde a ningún subtipo.
         """
-        # TODO E05: implementar `Curso.crear`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Curso.crear`
+        match prefijo:
+            case "PRE": return Presencial(nombre, precio_base, valor, clave)
+            case "LIN": return EnLinea(nombre, precio_base, valor, clave)
+            case "INT": return Intensivo(nombre, precio_base, valor, clave)
+            case _: raise ValueError("Tipo inválido")
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} (${self.precio_base:.2f}/día)"
@@ -107,29 +117,29 @@ class Capacidad:
 class Certificable(Capacidad):
     """Capacidad: incluye examen de certificación."""
 
-    RECARGO: ClassVar[float]  # TODO E05: valor por deducir de los ejemplos (§6)
+    RECARGO: ClassVar[float]=0.15 #HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def recargo(self) -> float:
-        # TODO E05: implementar `Certificable.recargo`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Certificable.recargo`
+        return Certificable.RECARGO
 
     def etiquetas(self) -> list[str]:
-        # TODO E05: implementar `Certificable.etiquetas`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `Certificable.etiquetas`
+        return ["Certifcable",super().etiquetas()]
 
 
 class ConMaterial(Capacidad):
     """Capacidad: incluye libro y plataforma."""
 
-    RECARGO: ClassVar[float]  # TODO E05: valor por deducir de los ejemplos (§6)
+    RECARGO: ClassVar[float] =0.07 # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def recargo(self) -> float:
-        # TODO E05: implementar `ConMaterial.recargo`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `ConMaterial.recargo`
+        return ConMaterial.RECARGO
 
     def etiquetas(self) -> list[str]:
-        # TODO E05: implementar `ConMaterial.etiquetas`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `ConMaterial.etiquetas`
+        return ["Con material",super().etiquetas()]
 
 
 class Presencial(Curso):
@@ -140,103 +150,107 @@ class Presencial(Curso):
     PREFIJO: ClassVar[str] = "PRE"
     MINIMO: ClassVar[int] = 2
     MAXIMO: ClassVar[int] = 20
-    ESCALA: ClassVar[int]  # TODO E05: valor por deducir de los ejemplos (§6)
+    ESCALA: ClassVar[int] =20  # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def __init__(self, nombre: str, precio_base: float, horas_semana: int, clave: str | None = None) -> None:
-        # TODO E05: implementar `Presencial.__init__`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `Presencial.__init__`
+        super().__init__(nombre,precio_base,clave)
+        self.horas_semana=horas_semana
 
     @property
     def horas_semana(self) -> int:
         """horas por semana."""
-        # TODO E05: implementar `Presencial.horas_semana`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Presencial.horas_semana`
+        return self.horas_semana
 
     @horas_semana.setter
     def horas_semana(self, valor: int) -> None:
-        # TODO E05: implementar `Presencial.horas_semana`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `Presencial.horas_semana`
+        self.horas_semana=valor
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``horas_semana`` y de ``ESCALA``."""
-        # TODO E05: implementar `Presencial.factor`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `Presencial.factor`
+        return 1+round(self.valor_atributo()/self.ESCALA,2)
 
     def valor_atributo(self) -> int:
-        # TODO E05: implementar `Presencial.valor_atributo`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Presencial.valor_atributo`
+        return self.horas_semana
 
 
-class EnLinea(Curso):
+class EnLinea(Curso,ConMaterial):
     """Curso en línea. Atributo ``sesiones`` (sesiones) entre 4 y 48."""
 
-    # TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
+    # HECHP TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     PREFIJO: ClassVar[str] = "LIN"
     MINIMO: ClassVar[int] = 4
     MAXIMO: ClassVar[int] = 48
-    ESCALA: ClassVar[int]  # TODO E05: valor por deducir de los ejemplos (§6)
+    ESCALA: ClassVar[int] = 48 #HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def __init__(self, nombre: str, precio_base: float, sesiones: int, clave: str | None = None) -> None:
-        # TODO E05: implementar `EnLinea.__init__`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `EnLinea.__init__`
+        super().__init__(nombre, precio_base, clave)
+        self.sesiones=sesiones
+
 
     @property
     def sesiones(self) -> int:
         """sesiones."""
-        # TODO E05: implementar `EnLinea.sesiones`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `EnLinea.sesiones`
+        return self.sesiones
 
     @sesiones.setter
     def sesiones(self, valor: int) -> None:
-        # TODO E05: implementar `EnLinea.sesiones`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `EnLinea.sesiones`
+        self.sesiones=valor
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``sesiones`` y de ``ESCALA``."""
-        # TODO E05: implementar `EnLinea.factor`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `EnLinea.factor`
+        return 1+round(self.sesiones/self.ESCALA)
 
     def valor_atributo(self) -> int:
-        # TODO E05: implementar `EnLinea.valor_atributo`
-        raise NotImplementedError
+        # HECHO TODO E05: implementar `EnLinea.valor_atributo`
+        return self.sesiones()
 
 
-class Intensivo(Curso):
+class Intensivo(Curso,ConMaterial,Certificable):
     """Curso intensivo. Atributo ``nivel_mcer`` (nivel MCER 1–6) entre 1 y 6."""
 
-    # TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
+    # HECHO TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     PREFIJO: ClassVar[str] = "INT"
     MINIMO: ClassVar[int] = 1
     MAXIMO: ClassVar[int] = 6
-    ESCALA: ClassVar[int]  # TODO E05: valor por deducir de los ejemplos (§6)
+    ESCALA: ClassVar[int] = 6 # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def __init__(self, nombre: str, precio_base: float, nivel_mcer: int, clave: str | None = None) -> None:
         # TODO E05: implementar `Intensivo.__init__`
-        raise NotImplementedError
+        super().__init__(nombre, precio_base, clave)
+        self.nivel_mcer=nivel_mcer
 
     @property
     def nivel_mcer(self) -> int:
         """nivel MCER 1–6."""
-        # TODO E05: implementar `Intensivo.nivel_mcer`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Intensivo.nivel_mcer`
+        return self.nivel_mcer
 
     @nivel_mcer.setter
     def nivel_mcer(self, valor: int) -> None:
-        # TODO E05: implementar `Intensivo.nivel_mcer`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Intensivo.nivel_mcer`
+        self.nivel_mcer=valor
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``nivel_mcer`` y de ``ESCALA``."""
-        # TODO E05: implementar `Intensivo.factor`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Intensivo.factor`
+        return 1+round(self.valor_atributo()/self.ESCALA,2)
 
     def valor_atributo(self) -> int:
         # TODO E05: implementar `Intensivo.valor_atributo`
-        raise NotImplementedError
+        return self.nivel_mcer
 
     def recargo(self) -> float:
         """Colisión: ambas capacidades definen recargo(); resuélvela de forma explícita (regla: §6)."""
-        # TODO E05: implementar `Intensivo.recargo`
-        raise NotImplementedError
+        #HECHO TODO E05: implementar `Intensivo.recargo`
+        return ConMaterial.RECARGO+Certificable.RECARGO

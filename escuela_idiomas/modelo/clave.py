@@ -24,7 +24,6 @@ class Clave:
     @classmethod
     def siguiente(cls, prefijo: str) -> str:
         """Devuelve la siguiente clave del prefijo; segura entre hilos.
-
         Raises:
             ValueError: si el prefijo no son 3 letras mayúsculas.
         """
@@ -40,12 +39,19 @@ class Clave:
             return f"{prefijo}-{numero:04d}"
 
 
-
     @classmethod
     def registrar(cls, clave: str) -> None:
         """Informa una clave existente (p. ej. leída de SQLite) para no repetirla."""
-        # TODO E03: implementar `Clave.registrar`
-        raise NotImplementedError
+        #HECHO TODO E03: implementar `Clave.registrar`
+        if not cls.es_valida(clave):
+            raise ValueError("La clave no tiene un formato válido")
+
+        prefijo, numero = clave.split("-")
+        numero = int(numero)
+
+        with cls._candado:
+            actual = cls._contadores.get(prefijo, 0)
+            cls._contadores[prefijo] = max(actual, numero)
 
     @classmethod
     def reiniciar(cls) -> None:
