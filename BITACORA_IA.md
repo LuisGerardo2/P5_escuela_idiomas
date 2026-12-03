@@ -12,6 +12,7 @@ y cómo lo comprobaste. Sin bitácora, todo código se considera no declarado.
 | 2 | 17-11-26|E02|Chat gpt |Revisa la implementación |Realmente nada más, solo era para verificar que funcionara | |
 | 3|17-11-26|E03|Chat gpt|¿Comó evaluar un texto con una expresion regular en python? y ¿Cúal es la mejor forma de validar que un texto cumpla con un formato en  python?|El uso de re para el uso de patrones en cadenas | |
 | 4|20-11-26|E03|Chat gpt |¿Cómo implementar el método registrar?|Vi el código que me mostró, le pedi que lo explicará y decidí usarlo | |
+| 5 |02-12-26|E05|Chat gpt|Revisa el codigo y dime las correcciones correspondientes, solo observaciones, no modifiques codigo (Pegue el codigo del archivo)|Utilizar los setters para poner validaciones     | |
 
 
 ## 2. Contraejemplos: errores del LLM que detectaste (mínimo 3)
@@ -22,8 +23,9 @@ de Booch o la especificación, cómo lo detectaste (prueba sellada, mypy, traza 
 | # | Grupo | Lo que propuso el LLM | Por qué era incorrecto | Cómo lo detectaste | Corrección aplicada |
 |---|---|---|---|---|---|
 | 1 |E03|Que en ves de un string devolviera el numero de la clave|Rompia lo ya diseñado en el diagrama|Leyendo el código y el diagrama|Ajuste el valor de retorno |
-| 2 | | | | | |
-| 3 | | | | | |
+| 2 |E05| Hacía que devolvieran otro tipo y la implementacion no consideraba la privacidad de los atributos|Rompia el diseño y no respetaba lo que ya esta diseñado|Creando objetos en el mismo documento |Se ajustaron los tipos y se nombro correctamente a los atributos. |
+| 3 |EO5|No llamaba correctamente a los metodos recargo de cada capacidad pues llamaba al de Curso en ves de al de cada capacidad. No considero MRO.|Rompia el polimorfismo y daba datos erroneos.|Creando objetos y accediendo a sus metodos para ver sus respuesta o los datos de retorno|Cambiar el orden de la herencia para que llame primero al metodo de la capacidad.                                                                  |
+| 4 |E06|Llamaba de manera incorrecta a la clase clave|Utilizaba clave como un objeto de clase Clave cuando era un String lo cual no permitia el uso de sus metodos, ademas de renombrar una importación igual que el parametro del inicializador lo que provoco problemas.|Creando objetos de ese tipo en el mismo archivo.|Se renombro correctamente la importación|
 
 ## 3. Deducciones propias (sin IA)
 
@@ -32,10 +34,13 @@ colisión, descuentos, transiciones, tabla `lineas`): procedimiento seguido y pr
 
 | Elemento | Hipótesis | Ejemplos usados | Resultado de la prueba |
 |---|---|---|---|
-| | | | |
+|Escala y Recargo |Podemos deducir la formula y crear dos sistemas de ecuaciones lineales. De esa manera podemos seleccionar un metodo para resolver ecuaciones lineales y encontrar el valor de las variables.|Se seleccionaron los dos primeros registros de un subtipo y se representó como ecuacion dado como resultado la siguientes ecuaciones donde S es el valor de la escala y R el valor de recargo <br/>180(1+6/S)(1+R)=269.1 <br/>y<br/>270(1+2/S)(1+R)=341.55<br/>También se considero  <br/>180(1+6S)(1+R)=269.1 <br/>y<br/>270(1+2S)(1+R)=341.55<br/>Dado que tanto la división y multiplicación mantienen la proporcionalidad ambos se consideraron. Se resolvieron por igualación.<br/>| Los dos sistemas de ecuaciones se resolvieron pero solo uno, el de división, cumplió la regla de que la escala debe ser un numero entero, con los valores obtenidos se sustituyeron en la formula y se tomaron de los valores de la tabla del registro que no se tomo en cuenta para el sistema. El resultado coincidio, como nota se observo que la escala resultó ser igual que el maximo valor valido para el atributo, se aplico el mismo metodo para siguientes subtipos.|
+|Factor|El factor unicamente es la relación entre el valor del atributo y la escala| El metodo utilizado y mencionado anteriormente nos permitio obtener el valor de la escala del cual depende directament el factor.|El factor encontrado en cada sistema cumplio con las normas durante las pruebas. |
+|Colisión|Dado que ambas clases tiene el metodo recargo, se debe redifinir o elegir uno explicitamente.|Dado que son dos capacidades que agregar un nivel de recargo se decidio redifinir el metodo usando en su implementación la suma de recargos de ambas capacidades.|Se probo la hipotesis en una ecuación, lo cual me permitio comprobar que era el camino correcto y obtener la escala con una sola ecuación, dichos resultados se comprobaron sustituyendolos en las otras ecuacuiones. El valor de recargo es de 0.22 |
+|Descuentos|Una regla de 3, usando la proporcionalidad para saber cuál |Para 2,000 considerando que es el 100% y si con Plata sale en 1,900, hago la operación 1,900*100/2,000 y el resultado se lo resto a 100 para ver el porcentaje de descuento|Para plata me salio 5% y en Oro 10% |
 
 ## 4. Declaración
 
 Declaro que puedo explicar y modificar, sin asistencia, cada línea de este repositorio.
 
-Nombre: ______________________  Número de control: ____________  Fecha: __________
+Nombre: Luis Gerardo Vargas Puertos Número de control: M21011056  Fecha: 07-12-26
