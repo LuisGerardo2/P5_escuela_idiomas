@@ -176,42 +176,4 @@ class Inscripcion:
         return f"{self.clave} {self.estado} {self.total():.2f}"
 
 
-alumno = Alumno("Luis", "vargas@gmail.com", Oro())
-
-curso1 = Presencial("Hola", 90, 6)
-curso2 = Presencial("Hola", 90, 6)
-
-inscripcion = Inscripcion(alumno, date(2026,12,1), None, estado="ABIERTA")
-
-
-
-inscripcion.agregar(curso1,2)
-inscripcion.agregar(curso2,3)
-print(inscripcion)
-
-print(len(inscripcion.lineas))
-
-for linea in inscripcion.lineas:
-    print(linea.curso,linea.dias, linea.importe())
-
-print(inscripcion.antiguedad(date(2026, 12, 3)))
-
-
-#print(inscripcion.estado)
-#print(inscripcion.cambiar_estado(Inscripcion.EN_CURSO))
-#print(inscripcion.estado)
-
-# Serializar
-datos = pickle.dumps(inscripcion)
-
-# Deserializar
-recuperada = pickle.loads(datos)
-
-print(recuperada)
-print(recuperada.estado)
-print(len(recuperada.lineas))
-print(recuperada.total())
-
-
-
 
