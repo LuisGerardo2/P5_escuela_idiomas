@@ -23,8 +23,11 @@ class Inscripcion:
     EN_CURSO: ClassVar[str] = "EN_CURSO"
     CERRADA: ClassVar[str] = "CERRADA"
     CANCELADA: ClassVar[str] = "CANCELADA"
-    # TODO E07: traducir el diagrama de estados (§6) a una tabla de transiciones
-    TRANSICIONES: ClassVar[dict[str, tuple[str, ...]]]
+    #HECHO TODO E07: traducir el diagrama de estados (§6) a una tabla de transiciones
+    TRANSICIONES: ClassVar[dict[str, tuple[str, ...]]] = {
+        ABIERTA: (EN_CURSO, CANCELADA), EN_CURSO: (CERRADA, CANCELADA),
+        CERRADA: (), CANCELADA: (),
+    }
 
     class Linea:
         """Parte de la composición: sólo existe dentro de su transacción."""

@@ -8,7 +8,7 @@ Referencias: construccion08.py (Singleton con ``__new__``), jerarquia07.py
 from abc import ABC, abstractmethod
 from typing import ClassVar
 
-from .clave import Clave
+from clave import Clave
 
 
 class Nivel(ABC):
@@ -19,8 +19,10 @@ class Nivel(ABC):
 
     def __new__(cls) -> "Nivel":
         """Devuelve siempre la misma instancia por subclase (construccion08.py)."""
-        # TODO E06: implementar `Nivel.__new__`
-        raise NotImplementedError
+        # HECHO TODO E06: implementar `Nivel.__new__`
+        if cls._instancia is None:
+            cls._instancia = super().__new__(cls)
+        return cls._instancia
 
     @abstractmethod
     def descuento(self) -> float:
@@ -29,8 +31,12 @@ class Nivel(ABC):
     @staticmethod
     def desde_nombre(nombre: str) -> "Nivel":
         """Fábrica: ``"BASICO"``, ``"PLATA"`` u ``"ORO"`` → instancia única."""
-        # TODO E06: implementar `Nivel.desde_nombre`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Nivel.desde_nombre`
+        match nombre.strip().upper():
+            case "BASICO": return Basico()
+            case "PLATA": return Plata()
+            case "ORO": return Oro()
+            case _: raise ValueError("Nivel inválido")
 
     def __str__(self) -> str:
         return self.NOMBRE
@@ -43,8 +49,8 @@ class Basico(Nivel):
     _instancia = None
 
     def descuento(self) -> float:
-        # TODO E06: implementar `Basico.descuento`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Basico.descuento`
+        return 0.0
 
 
 class Plata(Nivel):
@@ -54,8 +60,8 @@ class Plata(Nivel):
     _instancia = None
 
     def descuento(self) -> float:
-        # TODO E06: implementar `Plata.descuento`
-        raise NotImplementedError
+        # HECHO TODO E06: implementar `Plata.descuento`
+        return 0.05
 
 
 class Oro(Nivel):
@@ -65,8 +71,8 @@ class Oro(Nivel):
     _instancia = None
 
     def descuento(self) -> float:
-        # TODO E06: implementar `Oro.descuento`
-        raise NotImplementedError
+        # HECHO TODO E06: implementar `Oro.descuento`
+        return 0.1
 
 
 class Alumno:
@@ -78,54 +84,64 @@ class Alumno:
         self, nombre: str, correo: str, nivel: Nivel | None = None, clave: str | None = None
     ) -> None:
         """Nivel por omisión: ``Basico()``."""
-        # TODO E06: implementar `Alumno.__init__`
-        raise NotImplementedError
+        # HECHO TODO E06: implementar `Alumno.__init__`
+        self._nombre=nombre
+        self._correo=correo
+        self._nivel = nivel if nivel is not None else Basico()
+        self.__clave = clave if clave is not None else Clave.siguiente(self.PREFIJO)
+        Clave.registrar(self.__clave)
 
     @classmethod
     def desde_texto(cls, texto: str) -> "Alumno":
         """Constructor alternativo: ``"Nombre;correo;NIVEL"``."""
-        # TODO E06: implementar `Alumno.desde_texto`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.desde_texto`
+        partes = texto.split(";")
+        if len(partes) != 3:
+            raise ValueError("Formato inválido")
+        return Alumno(partes[0], partes[1], Nivel.desde_nombre(partes[2]))
 
     @property
     def clave(self) -> str:
-        # TODO E06: implementar `Alumno.clave`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.clave`
+        return self.__clave
 
     @property
     def nombre(self) -> str:
-        # TODO E06: implementar `Alumno.nombre`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.nombre`
+        return self._nombre
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
-        # TODO E06: implementar `Alumno.nombre`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.nombre`
+        self._nombre=valor
 
     @property
     def correo(self) -> str:
-        # TODO E06: implementar `Alumno.correo`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.correo`
+        return self._correo
 
     @correo.setter
     def correo(self, valor: str) -> None:
-        # TODO E06: implementar `Alumno.correo`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.correo`
+        self._correo=valor
 
     @property
     def nivel(self) -> Nivel:
-        # TODO E06: implementar `Alumno.nivel`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.nivel`
+        return self._nivel
 
     @nivel.setter
     def nivel(self, valor: Nivel) -> None:
-        # TODO E06: implementar `Alumno.nivel`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.nivel`
+        self._nivel=valor
 
     def descuento(self) -> float:
         """Delegación en el nivel (polimorfismo)."""
-        # TODO E06: implementar `Alumno.descuento`
-        raise NotImplementedError
+        #HECHO TODO E06: implementar `Alumno.descuento`
+        return self._nivel.descuento()
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} [{self.nivel}]"
+
+
+

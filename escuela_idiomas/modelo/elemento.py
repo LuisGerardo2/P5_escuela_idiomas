@@ -8,10 +8,8 @@ p10_match.py (``match``).
 
 from abc import abstractmethod
 from typing import ClassVar
-
-from . import contrato
-from .clave import Clave
-from .contrato import Tarifable
+from clave import Clave
+from contrato import Tarifable
 
 
 class Curso(Tarifable):
@@ -22,7 +20,7 @@ class Curso(Tarifable):
     def __init__(self, nombre: str, precio_base: float, clave: str | None = None) -> None:
         """Inicializa nombre, precio base y clave (se genera si es ``None``)."""
         # HECHO TODO E04: implementar `Curso.__init__`
-        self.__clave = clave  # Privado por name mangling
+        self.__clave = clave if clave is not None else Clave.siguiente(self.PREFIJO)   # Privado por name mangling
         self._nombre = nombre  # Protegido por convención
         self._precio_base = precio_base  # Protegido por convención
 
@@ -77,7 +75,7 @@ class Curso(Tarifable):
     def _calcular(self, dias: int) -> float:
         """Tarifa del subtipo por ``dias`` (fórmula: §6 del DOCX, por deducir)."""
         #HECHO TODO E04: implementar `Curso._calcular`
-        return contrato.redondear(self.precio_base * dias * self.factor() * (1 + self.recargo()))
+        return Tarifable.redondear(self.precio_base * dias * self.factor() * (1 + self.recargo()))
 
     def copiar(self) -> "Curso":
         """Crea un objeto equivalente con clave NUEVA (identidad distinta)."""
@@ -142,7 +140,7 @@ class ConMaterial(Capacidad):
         return ["Con material",super().etiquetas()]
 
 
-class Presencial(Curso):
+class Presencial(Certificable, Curso):
     """Curso en aula. Atributo ``horas_semana`` (horas por semana) entre 2 y 20."""
 
     # TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
@@ -155,30 +153,30 @@ class Presencial(Curso):
     def __init__(self, nombre: str, precio_base: float, horas_semana: int, clave: str | None = None) -> None:
         # HECHO TODO E05: implementar `Presencial.__init__`
         super().__init__(nombre,precio_base,clave)
-        self.horas_semana=horas_semana
+        self._horas_semana=horas_semana
 
     @property
     def horas_semana(self) -> int:
         """horas por semana."""
         #HECHO TODO E05: implementar `Presencial.horas_semana`
-        return self.horas_semana
+        return self._horas_semana
 
     @horas_semana.setter
     def horas_semana(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Presencial.horas_semana`
-        self.horas_semana=valor
+        self._horas_semana=valor
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``horas_semana`` y de ``ESCALA``."""
         # HECHO TODO E05: implementar `Presencial.factor`
-        return 1+round(self.valor_atributo()/self.ESCALA,2)
+        return 1+self.redondear(self.valor_atributo()/self.ESCALA)
 
     def valor_atributo(self) -> int:
         #HECHO TODO E05: implementar `Presencial.valor_atributo`
-        return self.horas_semana
+        return self._horas_semana
 
 
-class EnLinea(Curso,ConMaterial):
+class EnLinea(ConMaterial,Curso):
     """Curso en línea. Atributo ``sesiones`` (sesiones) entre 4 y 48."""
 
     # HECHP TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
@@ -191,28 +189,28 @@ class EnLinea(Curso,ConMaterial):
     def __init__(self, nombre: str, precio_base: float, sesiones: int, clave: str | None = None) -> None:
         # HECHO TODO E05: implementar `EnLinea.__init__`
         super().__init__(nombre, precio_base, clave)
-        self.sesiones=sesiones
+        self._sesiones=sesiones
 
 
     @property
     def sesiones(self) -> int:
         """sesiones."""
         # HECHO TODO E05: implementar `EnLinea.sesiones`
-        return self.sesiones
+        return self._sesiones
 
     @sesiones.setter
     def sesiones(self, valor: int) -> None:
         # HECHO TODO E05: implementar `EnLinea.sesiones`
-        self.sesiones=valor
+        self._sesiones=valor
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``sesiones`` y de ``ESCALA``."""
         # HECHO TODO E05: implementar `EnLinea.factor`
-        return 1+round(self.sesiones/self.ESCALA)
+        return 1+self.redondear(self.sesiones/self.ESCALA)
 
     def valor_atributo(self) -> int:
         # HECHO TODO E05: implementar `EnLinea.valor_atributo`
-        return self.sesiones()
+        return self._sesiones
 
 
 class Intensivo(Curso,ConMaterial,Certificable):
@@ -228,29 +226,34 @@ class Intensivo(Curso,ConMaterial,Certificable):
     def __init__(self, nombre: str, precio_base: float, nivel_mcer: int, clave: str | None = None) -> None:
         # TODO E05: implementar `Intensivo.__init__`
         super().__init__(nombre, precio_base, clave)
-        self.nivel_mcer=nivel_mcer
+        self._nivel_mcer=nivel_mcer
 
     @property
     def nivel_mcer(self) -> int:
         """nivel MCER 1–6."""
         #HECHO TODO E05: implementar `Intensivo.nivel_mcer`
-        return self.nivel_mcer
+        return self._nivel_mcer
 
     @nivel_mcer.setter
     def nivel_mcer(self, valor: int) -> None:
         #HECHO TODO E05: implementar `Intensivo.nivel_mcer`
-        self.nivel_mcer=valor
+        self._nivel_mcer=valor
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``nivel_mcer`` y de ``ESCALA``."""
         #HECHO TODO E05: implementar `Intensivo.factor`
-        return 1+round(self.valor_atributo()/self.ESCALA,2)
+        return 1+self.redondear(self.nivel_mcer/self.ESCALA)
 
     def valor_atributo(self) -> int:
         # TODO E05: implementar `Intensivo.valor_atributo`
-        return self.nivel_mcer
+        return self._nivel_mcer
 
     def recargo(self) -> float:
         """Colisión: ambas capacidades definen recargo(); resuélvela de forma explícita (regla: §6)."""
         #HECHO TODO E05: implementar `Intensivo.recargo`
         return ConMaterial.RECARGO+Certificable.RECARGO
+
+
+
+
+
