@@ -8,7 +8,7 @@ Referencias: construccion08.py (Singleton con ``__new__``), jerarquia07.py
 from abc import ABC, abstractmethod
 from typing import ClassVar
 
-from clave import Clave
+from .clave import Clave
 
 
 class Nivel(ABC):
@@ -122,8 +122,10 @@ class Alumno:
 
     @correo.setter
     def correo(self, valor: str) -> None:
-        #HECHO TODO E06: implementar `Alumno.correo`
-        self._correo=valor
+        if "@" not in valor:
+            raise ValueError("El correo debe contener una @")
+
+        self._correo = valor
 
     @property
     def nivel(self) -> Nivel:

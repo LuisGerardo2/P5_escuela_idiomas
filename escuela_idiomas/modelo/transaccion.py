@@ -10,12 +10,10 @@ from datetime import date
 from typing import ClassVar
 import pickle
 
-from actor import Alumno
-from clave import Clave
-from contrato import Tarifable
-from elemento import Curso, Presencial
-from actor import Nivel
-from escuela_idiomas.modelo.actor import Oro, Basico
+from .actor import Alumno
+from .clave import Clave
+from .contrato import Tarifable
+from .elemento import Curso
 
 
 class Inscripcion:

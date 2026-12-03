@@ -8,8 +8,10 @@ p10_match.py (``match``).
 
 from abc import abstractmethod
 from typing import ClassVar
-from clave import Clave
-from contrato import Tarifable
+
+from . import clave
+from .clave import Clave
+from .contrato import Tarifable
 
 
 class Curso(Tarifable):
@@ -17,17 +19,27 @@ class Curso(Tarifable):
 
     PREFIJO: ClassVar[str] = ""
 
-    def __init__(self, nombre: str, precio_base: float, clave: str | None = None) -> None:
-        """Inicializa nombre, precio base y clave (se genera si es ``None``)."""
-        # HECHO TODO E04: implementar `Curso.__init__`
-        self.__clave = clave if clave is not None else Clave.siguiente(self.PREFIJO)   # Privado por name mangling
-        self._nombre = nombre  # Protegido por convención
-        self._precio_base = precio_base  # Protegido por convención
+    def __init__(self, nombre: str, precio_base: float,
+                 clave: str | None = None) -> None:
+
+        if clave is None:
+            self.__clave = Clave.siguiente(self.PREFIJO)
+        else:
+            if not Clave.es_valida(clave):
+                raise ValueError("Formato de clave inválido")
+
+            if not clave.startswith(self.PREFIJO + "-"):
+                raise ValueError("Prefijo incorrecto")
+
+            self.__clave = clave
+            Clave.registrar(clave)
+
+        self.nombre = nombre
+        self.precio_base = precio_base
 
     @property
     def clave(self) -> str:
         """Identidad inmutable (solo lectura)."""
-        # HECHO TODO E04: implementar `Curso.clave`
         return self.__clave
 
     @property
@@ -123,7 +135,7 @@ class Certificable(Capacidad):
 
     def etiquetas(self) -> list[str]:
         # HECHO TODO E05: implementar `Certificable.etiquetas`
-        return ["Certifcable",super().etiquetas()]
+        return ["certificable"] + super().etiquetas()
 
 
 class ConMaterial(Capacidad):
@@ -137,7 +149,7 @@ class ConMaterial(Capacidad):
 
     def etiquetas(self) -> list[str]:
         # HECHO TODO E05: implementar `ConMaterial.etiquetas`
-        return ["Con material",super().etiquetas()]
+        return ["con_material"] + super().etiquetas()
 
 
 class Presencial(Certificable, Curso):
@@ -146,8 +158,6 @@ class Presencial(Certificable, Curso):
     # TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     PREFIJO: ClassVar[str] = "PRE"
-    MINIMO: ClassVar[int] = 2
-    MAXIMO: ClassVar[int] = 20
     ESCALA: ClassVar[int] =20  # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def __init__(self, nombre: str, precio_base: float, horas_semana: int, clave: str | None = None) -> None:
@@ -164,7 +174,10 @@ class Presencial(Certificable, Curso):
     @horas_semana.setter
     def horas_semana(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Presencial.horas_semana`
-        self._horas_semana=valor
+        if 2 <= valor and valor <= 20:
+            self._horas_semana = valor
+        else:
+            raise ValueError("Las horas deben estar entre 2 y 20.")
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``horas_semana`` y de ``ESCALA``."""
@@ -182,8 +195,7 @@ class EnLinea(ConMaterial,Curso):
     # HECHP TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     PREFIJO: ClassVar[str] = "LIN"
-    MINIMO: ClassVar[int] = 4
-    MAXIMO: ClassVar[int] = 48
+
     ESCALA: ClassVar[int] = 48 #HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def __init__(self, nombre: str, precio_base: float, sesiones: int, clave: str | None = None) -> None:
@@ -201,7 +213,10 @@ class EnLinea(ConMaterial,Curso):
     @sesiones.setter
     def sesiones(self, valor: int) -> None:
         # HECHO TODO E05: implementar `EnLinea.sesiones`
-        self._sesiones=valor
+        if 4 <= valor and valor <= 48:
+            self._horas_semana = valor
+        else:
+            raise ValueError("Las sesiones deben estar entre 4 y 48.")
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``sesiones`` y de ``ESCALA``."""
@@ -213,14 +228,12 @@ class EnLinea(ConMaterial,Curso):
         return self._sesiones
 
 
-class Intensivo(Curso,ConMaterial,Certificable):
+class Intensivo(Certificable,ConMaterial,Curso):
     """Curso intensivo. Atributo ``nivel_mcer`` (nivel MCER 1–6) entre 1 y 6."""
 
     # HECHO TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     PREFIJO: ClassVar[str] = "INT"
-    MINIMO: ClassVar[int] = 1
-    MAXIMO: ClassVar[int] = 6
     ESCALA: ClassVar[int] = 6 # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
     def __init__(self, nombre: str, precio_base: float, nivel_mcer: int, clave: str | None = None) -> None:
@@ -237,7 +250,10 @@ class Intensivo(Curso,ConMaterial,Certificable):
     @nivel_mcer.setter
     def nivel_mcer(self, valor: int) -> None:
         #HECHO TODO E05: implementar `Intensivo.nivel_mcer`
-        self._nivel_mcer=valor
+        if 1 <= valor and valor <= 6:
+            self._horas_semana = valor
+        else:
+            raise ValueError("El nivel debe estar entre 1 y 6.")
 
     def factor(self) -> float:
         """Factor propio del subtipo; depende de ``nivel_mcer`` y de ``ESCALA``."""
