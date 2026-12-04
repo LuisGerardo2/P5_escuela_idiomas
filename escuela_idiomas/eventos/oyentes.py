@@ -23,8 +23,8 @@ class OyenteMemoria(Oyente):
         self.eventos: list[tuple[str, str]] = []
 
     def notificar(self, evento: str, detalle: str) -> None:
-        # TODO E15: implementar `OyenteMemoria.notificar`
-        raise NotImplementedError
+        #HECHO TODO E15: implementar `OyenteMemoria.notificar`
+        self.eventos.append((evento, detalle))
 
 
 class OyenteCola(Oyente):
@@ -34,10 +34,15 @@ class OyenteCola(Oyente):
         self.cola: queue.Queue[tuple[str, str]] = queue.Queue()
 
     def notificar(self, evento: str, detalle: str) -> None:
-        # TODO E15: implementar `OyenteCola.notificar`
-        raise NotImplementedError
+        #HECHO TODO E15: implementar `OyenteCola.notificar`
+        self.cola.put((evento, detalle))
 
     def pendientes(self) -> list[tuple[str, str]]:
         """Extrae sin bloquear todos los eventos pendientes."""
-        # TODO E15: implementar `OyenteCola.pendientes`
-        raise NotImplementedError
+        #HECHO TODO E15: implementar `OyenteCola.pendientes`
+        resultado: list[tuple[str, str]] = []
+        while True:
+            try:
+                resultado.append(self.cola.get_nowait())
+            except queue.Empty:
+                return resultado

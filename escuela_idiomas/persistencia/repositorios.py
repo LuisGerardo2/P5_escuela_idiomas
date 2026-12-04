@@ -52,46 +52,54 @@ class RepositorioCurso(Repositorio[Curso]):
         return (e.clave, e.tipo, e.nombre, e.precio_base, e.valor_atributo())
 
     def guardar(self, objeto: Curso) -> None:
-        # TODO E13: implementar `RepositorioCurso.guardar`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioCurso.guardar`
+        with transaccion(self._con) as con:
+            con.execute(self._UPSERT,RepositorioCurso._parametros(objeto))
 
     def guardar_varios(self, objetos: list[Curso]) -> None:
         """Inserción masiva con ``executemany``."""
-        # TODO E13: implementar `RepositorioCurso.guardar_varios`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioCurso.guardar_varios`
+        with transaccion(self._con) as con:
+            con.executemany(self._UPSERT,[RepositorioCurso._parametros(e) for e in objetos])
 
     def obtener(self, clave: str) -> Curso | None:
-        # TODO E13: implementar `RepositorioCurso.obtener`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioCurso.obtener`
+        curso =self._con.execute("SELECT * FROM cursos WHERE clave=?",(clave,)).fetchone()
+        return self._mapear(curso) if curso is not None else None
 
     def todos(self) -> list[Curso]:
-        # TODO E13: implementar `RepositorioCurso.todos`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioCurso.todos`
+        return [self._mapear(f) for f in self._con.execute("SELECT * FROM cursos ORDER BY rowid")]
 
     def _mapear(self, fila: sqlite3.Row) -> Curso:
         """Reconstrucción polimórfica por la columna ``tipo``."""
-        # TODO E13: implementar `RepositorioCurso._mapear`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioCurso._mapear`
+        return Curso.crear(fila["tipo"], fila["nombre"], fila["precio_base"], fila["atributo"], fila["clave"])
 
 
 class RepositorioAlumno(Repositorio[Alumno]):
     """Persistencia de alumnos."""
 
     def guardar(self, objeto: Alumno) -> None:
-        # TODO E13: implementar `RepositorioAlumno.guardar`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioAlumno.guardar`
+        with transaccion(self._con) as con:
+            con.execute("INSERT INTO alumnos VALUES (?,?,?,?) ON CONFLICT(clave) DO UPDATE SET "
+                        "nombre=excluded.nombre, correo=excluded.correo, nivel=excluded.nivel",
+                        (objeto.clave, objeto.nombre, objeto.correo, str(objeto.nivel)))
+
 
     def obtener(self, clave: str) -> Alumno | None:
-        # TODO E13: implementar `RepositorioAlumno.obtener`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioAlumno.obtener`
+        alumno = self._con.execute("SELECT * FROM alumnos WHERE clave=?", (clave,)).fetchone()
+        return self._mapear(alumno) if alumno is not None else None
 
     def todos(self) -> list[Alumno]:
-        # TODO E13: implementar `RepositorioAlumno.todos`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioAlumno.todos`
+        return [self._mapear(f) for f in self._con.execute("SELECT * FROM alumnos ORDER BY rowid")]
 
     def _mapear(self, fila: sqlite3.Row) -> Alumno:
-        # TODO E13: implementar `RepositorioAlumno._mapear`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioAlumno._mapear`
+        return Alumno(fila["nombre"], fila["correo"], Nivel.desde_nombre(fila["nivel"]), fila["clave"])
 
 
 class RepositorioInscripcion(Repositorio[Inscripcion]):
@@ -109,18 +117,60 @@ class RepositorioInscripcion(Repositorio[Inscripcion]):
 
     def guardar(self, objeto: Inscripcion) -> None:
         """Upsert de la transacción y reemplazo de sus líneas en UNA transacción."""
-        # TODO E13: implementar `RepositorioInscripcion.guardar`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioInscripcion.guardar`
+        with transaccion(self._con) as con:
+            con.execute(
+                "INSERT INTO inscripciones (clave, alumno, fecha, estado, alertada) "
+                "VALUES (?, ?, ?, ?, ?) ON CONFLICT(clave) DO UPDATE SET "
+                "estado=excluded.estado, alertada=excluded.alertada",
+                (objeto.clave, objeto.alumno.clave, objeto.fecha.isoformat(),
+                 objeto.estado, objeto.alertada)
+            )
+
+            con.execute(
+                "DELETE FROM lineas WHERE inscripcion=?",
+                (objeto.clave,)
+            )
+
+            con.executemany(
+                "INSERT INTO lineas(inscripcion, curso, dias) VALUES (?, ?, ?)",
+                [(objeto.clave, l.curso.clave, l.dias) for l in objeto.lineas]
+            )
 
     def obtener(self, clave: str) -> Inscripcion | None:
-        # TODO E13: implementar `RepositorioInscripcion.obtener`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioInscripcion.obtener`
+        inscripcion = self._con.execute("SELECT * FROM inscripciones WHERE clave=?", (clave,)).fetchone()
+        return self._mapear(inscripcion) if inscripcion is not None else None
 
     def todos(self) -> list[Inscripcion]:
-        # TODO E13: implementar `RepositorioInscripcion.todos`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioInscripcion.todos`
+        return [self._mapear(f) for f in self._con.execute("SELECT * FROM inscripciones ORDER BY rowid")]
 
     def _mapear(self, fila: sqlite3.Row) -> Inscripcion:
         """Reconstruye la transacción, su alumno y sus líneas."""
-        # TODO E13: implementar `RepositorioInscripcion._mapear`
-        raise NotImplementedError
+        #HECHO TODO E13: implementar `RepositorioInscripcion._mapear`
+        alumno = self._repo_alumnos.obtener(fila["alumno"])
+
+        if alumno is None:
+            raise ValueError("Alumno inexistente")
+
+        inscripcion = Inscripcion(
+            alumno,
+            date.fromisoformat(fila["fecha"]),
+            fila["clave"],
+            fila["estado"],
+            bool(fila["alertada"])
+        )
+
+        for l in self._con.execute(
+                "SELECT * FROM lineas WHERE inscripcion=?",
+                (inscripcion.clave,)
+        ):
+            curso = self._repo_cursos.obtener(l["curso"])
+
+            if curso is None:
+                raise ValueError("Curso inexistente")
+
+            inscripcion._restaurar_linea(curso, l["dias"])
+
+        return inscripcion

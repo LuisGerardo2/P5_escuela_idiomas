@@ -13,8 +13,11 @@ from ..modelo.transaccion import Inscripcion
 
 def respaldar(ruta: str | Path, inscripciones: list[Inscripcion]) -> int:
     """Serializa la lista completa; devuelve cuántas se guardaron."""
-    # TODO E14: implementar `respaldar`
-    raise NotImplementedError
+    #HECHO TODO E14: implementar `respaldar`
+    with Path(ruta).open("wb") as f:
+        pickle.dump(inscripciones, f)
+    return len(inscripciones)
+
 
 
 def restaurar(ruta: str | Path) -> list[Inscripcion]:
@@ -24,4 +27,8 @@ def restaurar(ruta: str | Path) -> list[Inscripcion]:
         TypeError: si el contenido no es una lista de Inscripcion.
     """
     # TODO E14: implementar `restaurar`
-    raise NotImplementedError
+    with Path(ruta).open("rb") as f:
+        datos = pickle.load(f)
+    if not isinstance(datos, list) or not all(isinstance(t, Inscripcion) for t in datos):
+        raise TypeError("Respaldo inválido")
+    return list(datos)

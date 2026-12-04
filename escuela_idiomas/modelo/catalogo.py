@@ -46,7 +46,7 @@ class OfertaAcademica:
     def todos(self) -> tuple[Curso, ...]:
         """Vista inmutable en orden de inserción."""
         #HECHO TODO E09: implementar `OfertaAcademica.todos`
-        return tuple[self.__cursos.values()]
+        return tuple(self.__cursos.values())
 
     def __len__(self) -> int:
         # HECHO TODO E09: implementar `OfertaAcademica.__len__`

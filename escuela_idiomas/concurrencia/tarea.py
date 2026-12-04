@@ -13,9 +13,11 @@ class TareaPeriodica(threading.Thread, ABC):
 
     def __init__(self, periodo: float, nombre: str = "tarea") -> None:
         #HECHO TODO E12: implementar `TareaPeriodica.__init__`
+        super().__init__(name=nombre, daemon=True)
         self._periodo=periodo
         self._nombre=nombre
-        self._alto=threading.Even()
+        self._alto=threading.Event()
+        self.ejecuciones=0
 
 
     def run(self) -> None:
@@ -23,7 +25,8 @@ class TareaPeriodica(threading.Thread, ABC):
         #HECHO TODO E12: implementar `TareaPeriodica.run`
         while not self._alto.is_set():
             self.ejecutar()
-            self._alto.wait(self.periodo)
+            self.ejecuciones += 1
+            self._alto.wait(self._periodo)
 
     def detener(self, espera: float = 2.0) -> None:
         """Detención cooperativa: activa el evento y espera con ``join``."""

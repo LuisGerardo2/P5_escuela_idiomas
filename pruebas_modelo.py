@@ -190,7 +190,7 @@ def test_11_reglas_funcionales() -> None:
 def test_12_monitor_y_concurrencia() -> None:
     dia = [HOY]
     eventos = OyenteMemoria()
-    with ServicioIdiomas(reloj=lambda: dia[0]) as s:
+    with ServicioIdiomas(reloj=lambda:dia[0]) as s:
         s.suscribir(eventos)
         a, b, _ = _trio()
         s.registrar_curso(a)
@@ -214,7 +214,7 @@ def test_12_monitor_y_concurrencia() -> None:
         s.detener_monitor()
         assert monitor.ejecuciones >= 2 and not monitor.is_alive()
 
-"""
+
 def test_13_persistencia_sqlite_y_pickle(tmp_path: Path) -> None:
     con = abrir(str(tmp_path / "prueba.db"))
     assert con.execute("PRAGMA foreign_keys").fetchone()[0] == 1
@@ -266,4 +266,4 @@ def test_14_servicio_y_reportes(tmp_path: Path) -> None:
         assert s.ticket_promedio() == cerrada.total()
         assert s.respaldar(tmp_path / "r.pkl") == 2
     with ServicioIdiomas(str(tmp_path / "s.db")) as s2:
-        assert len(s2.catalogo) == 3 and len(s2.inscripciones()) == 2"""
+        assert len(s2.catalogo) == 3 and len(s2.inscripciones()) == 2

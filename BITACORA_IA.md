@@ -19,9 +19,15 @@ y cómo lo comprobaste. Sin bitácora, todo código se considera no declarado.
 | 9 |03-12-26|E10| Chat gpt |Explica el error y adjunte el error(En resumen el error decia que intentaba acceder a las tuplas generadas por el metodo todos(), en ves de los cursos lo cual por ello no eran objetos |En lugar de obtener la tupla, accede a los cursos directamente accediendo a la variable __cursos |Me dejo utilizar los valores de los cursos  |
 | 10|03-12-26|E11| Chat gpt |Según la firma de este metodo cual seria su implementación y porque Que significa def y(self, otra: "Regla") -> "Regla":| Que significa def y(self, otra: "Regla") -> "Regla": El método y() permite combinar dos reglas mediante una conjunción lógica (and), creando una nueva regla que se cumple únicamente cuando ambas son verdaderas.|  Cumplio para lo que era y acepte la implementación, usando casi lo mismo para negar y o  |
 | 11|03-12-26|E11| Chat gpt |Segun la firma como debo implementarlo y cual es su proposito def precio_maximo(limite: float) -> Regla:| eturn Regla(lambda c: c.precio_base <= limite) La función precio_maximo() tiene como propósito crear una regla que permita comprobar si el precio base de un curso es menor o igual a un límite establecido.  | Cumple con lo pedido y se utilizo como base para las siguientes   |
-|  |        |                    |        |                                |    |    |
-|  |        |                    |        |                                |    |    |
-|  |        |                    |        |                                |    |    |
+| 12|04-12-26|E12|Chat gpt|Como implementar revisar |    |    |
+| 13|04-12-26|E13|Gemini|¿Las entidades debiles no llevan primary key?|Sí llevan primary key al pasar al modelo relacional, pero no tienen una clave primaria propia o independiente en el modelo entidad-relación...La clave primaria de una entidad débil se forma combinando:<br>• La clave foránea (FK) de la entidad fuerte de la que depende.<br>• Su clave parcial o discriminador (un atributo propio que distingue los registros dentro de esa misma entidad fuerte)<br>Se decidio combinar curso e inscrición para la clave primaria|   |
+| 14|04-12-26|E13|Chat gpt |Verifica si esta bien estructurada la tabla y areas de mejora Le pegue todo el esquema|Me dijo que cambie el RESTRICT DE ON DELETE por UPDATE en curso, dado que si lo mantengo, borraria tambien las inscripciones asociadas a ese curso|    |
+| 15|04-12-26|E13|Chat gpt|¿Como crear una conexión con sqlite en python |Me devolvio conexion = sqlite3.connect("datos.db") y lo acepte y lo modifique para poner ruta|    |
+|16 |04-12-25|E13|Chat gpt |¿Que es row_factory?|Me dijo que es el atributo para determinar como se representan las filas obtenidas. si se da el valor de sqlite3.Row, puede acceder a los datos segun el nombre de las columnas, sin eso necesitas conocer el orden de las columnas pues accedes mediante la posicion| |
+|17 |04-12-25|E13|Chat gpt |Activar llaves foraneas en sqlite|conexion.execute("PRAGMA foreign_keys = ON"). Se ajusta a como estoy haciendo la funcion | |
+|18 |04-12-25|E13|Chat gpt |Como implementar esta funcion| Me devuelve varias opciones. Tuvimos una larga conversacion para entender su funcionamiento| |
+| | | | | | | |
+| | | | | | | |
 
 ## 2. Contraejemplos: errores del LLM que detectaste (mínimo 3)
 
@@ -46,6 +52,9 @@ colisión, descuentos, transiciones, tabla `lineas`): procedimiento seguido y pr
 |Factor|El factor unicamente es la relación entre el valor del atributo y la escala| El metodo utilizado y mencionado anteriormente nos permitio obtener el valor de la escala del cual depende directament el factor.|El factor encontrado en cada sistema cumplio con las normas durante las pruebas. |
 |Colisión|Dado que ambas clases tiene el metodo recargo, se debe redifinir o elegir uno explicitamente.|Dado que son dos capacidades que agregar un nivel de recargo se decidio redifinir el metodo usando en su implementación la suma de recargos de ambas capacidades.|Se probo la hipotesis en una ecuación, lo cual me permitio comprobar que era el camino correcto y obtener la escala con una sola ecuación, dichos resultados se comprobaron sustituyendolos en las otras ecuacuiones. El valor de recargo es de 0.22 |
 |Descuentos|Una regla de 3, usando la proporcionalidad para saber cuál |Para 2,000 considerando que es el 100% y si con Plata sale en 1,900, hago la operación 1,900*100/2,000 y el resultado se lo resto a 100 para ver el porcentaje de descuento|Para plata me salio 5% y en Oro 10% |
+|Tabla lineas|En una tabla ya no se debe guardar información duplicada, se debe manter la integridad referencial entre los registros.<br>Dado que una linea, su existencia depende de una inscripción se deduce que es una entidad debil.<br/>|Para evitar la duplicidad de información esta tabla se enfoca en conservar la relacion entre la inscripción y curso, dando como resultado un atributo de esta relación que seria el numero de dias  | |
+| | | | |
+| | | | |
 
 ## 4. Declaración
 
