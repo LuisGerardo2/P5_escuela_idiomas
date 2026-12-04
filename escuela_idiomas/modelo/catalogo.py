@@ -110,7 +110,7 @@ class OfertaAcademica:
                 self.cuentas[tipo] = self.cuentas.get(tipo, 0) + 1
 
 
-        # TODO E10: implementar `OfertaAcademica.resumen_por_tipo`
+        # HECHO TODO E10: implementar `OfertaAcademica.resumen_por_tipo`
         acumulador=Acumulador()
 
         for curso in self.__cursos.values():

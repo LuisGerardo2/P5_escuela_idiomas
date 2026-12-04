@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from escuela_idiomas.eventos.oyentes import OyenteMemoria
-#from escuela_idiomas.funcional.reglas import Regla, aplicar, de_tipo, filtrar, precio_maximo
+from escuela_idiomas.funcional.reglas import Regla, aplicar, de_tipo, filtrar, precio_maximo
 from escuela_idiomas.modelo.actor import Alumno, Basico, Nivel, Oro, Plata
 from escuela_idiomas.modelo.catalogo import OfertaAcademica
 from escuela_idiomas.modelo.clave import Clave
@@ -165,7 +165,7 @@ def test_09_catalogo_agregacion() -> None:
     with pytest.raises(KeyError):
         cat.obtener("ZZZ-0001")
 
-"""
+
 def test_10_tipos_anidados_y_copia() -> None:
     a, _, _ = _trio()
     t = Inscripcion(_actor(), HOY)
@@ -214,7 +214,7 @@ def test_12_monitor_y_concurrencia() -> None:
         s.detener_monitor()
         assert monitor.ejecuciones >= 2 and not monitor.is_alive()
 
-
+"""
 def test_13_persistencia_sqlite_y_pickle(tmp_path: Path) -> None:
     con = abrir(str(tmp_path / "prueba.db"))
     assert con.execute("PRAGMA foreign_keys").fetchone()[0] == 1

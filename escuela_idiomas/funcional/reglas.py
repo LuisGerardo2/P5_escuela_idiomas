@@ -20,23 +20,23 @@ class Regla:
 
     def __call__(self, curso: Curso) -> bool:
         """Evalúa la regla (construccion15.py)."""
-        # TODO E11: implementar `Regla.__call__`
-        raise NotImplementedError
+        #HECHO TODO E11: implementar `Regla.__call__`
+        return self._predicado(curso)
 
     def y(self, otra: "Regla") -> "Regla":
         """Conjunción: nueva regla con lambda que captura self y otra."""
-        # TODO E11: implementar `Regla.y`
-        raise NotImplementedError
+        #HECHO TODO E11: implementar `Regla.y`
+        return Regla(lambda c:self(c) and otra(c))
 
     def o(self, otra: "Regla") -> "Regla":
         """Disyunción."""
-        # TODO E11: implementar `Regla.o`
-        raise NotImplementedError
+        #HECHO TODO E11: implementar `Regla.o`
+        return Regla(lambda c: self(c) or otra(c))
 
     def negar(self) -> "Regla":
         """Negación."""
-        # TODO E11: implementar `Regla.negar`
-        raise NotImplementedError
+        #HECHO TODO E11: implementar `Regla.negar`
+        return Regla(lambda c:not self(c))
 
     def __str__(self) -> str:
         return self.nombre
@@ -44,23 +44,23 @@ class Regla:
 
 def precio_maximo(limite: float) -> Regla:
     """Fábrica de reglas: la lambda captura ``limite``."""
-    # TODO E11: implementar `precio_maximo`
-    raise NotImplementedError
+    #HECHO TODO E11: implementar `precio_maximo`
+    return Regla(lambda c: c.precio_base <= limite)
 
 
 def de_tipo(prefijo: str) -> Regla:
     """Fábrica de reglas por prefijo de subtipo."""
-    # TODO E11: implementar `de_tipo`
-    raise NotImplementedError
+    #HECHO TODO E11: implementar `de_tipo`
+    return Regla(lambda c: c.tipo == prefijo)
 
 
 def filtrar(cursos: Iterable[Curso], regla: Callable[[Curso], bool]) -> list[Curso]:
     """Función de orden superior: recibe la regla como argumento."""
-    # TODO E11: implementar `filtrar`
-    raise NotImplementedError
+    #HECHO TODO E11: implementar `filtrar`
+    return [c for c in cursos if regla(c)]
 
 
 def aplicar(cursos: Iterable[Curso], funcion: Callable[[Curso], float]) -> list[float]:
     """Función de orden superior: transforma cada curso con ``funcion``."""
-    # TODO E11: implementar `aplicar`
-    raise NotImplementedError
+    #HECHO TODO E11: implementar `aplicar`
+    return [funcion(c) for c in cursos]
