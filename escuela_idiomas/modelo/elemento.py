@@ -9,7 +9,7 @@ p10_match.py (``match``).
 from abc import abstractmethod
 from typing import ClassVar
 
-from . import clave
+
 from .clave import Clave
 from .contrato import Tarifable
 

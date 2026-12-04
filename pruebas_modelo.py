@@ -18,7 +18,7 @@ import pytest
 from escuela_idiomas.eventos.oyentes import OyenteMemoria
 #from escuela_idiomas.funcional.reglas import Regla, aplicar, de_tipo, filtrar, precio_maximo
 from escuela_idiomas.modelo.actor import Alumno, Basico, Nivel, Oro, Plata
-#from escuela_idiomas.modelo.catalogo import OfertaAcademica
+from escuela_idiomas.modelo.catalogo import OfertaAcademica
 from escuela_idiomas.modelo.clave import Clave
 from escuela_idiomas.modelo.contrato import Tarifable
 from escuela_idiomas.modelo.elemento import Certificable, ConMaterial, Curso, EnLinea, Intensivo, Presencial
@@ -152,7 +152,6 @@ def test_08_totales_con_descuento() -> None:
     assert _sello(round(t.descuento() / esperado, 2)) == "5fb647f90d9dd85c4149"
     assert t.total() == round(t.subtotal() - t.descuento(), 2)
 
-"""
 def test_09_catalogo_agregacion() -> None:
     a, b, c = _trio()
     cat = OfertaAcademica(a, b)
@@ -166,7 +165,7 @@ def test_09_catalogo_agregacion() -> None:
     with pytest.raises(KeyError):
         cat.obtener("ZZZ-0001")
 
-
+"""
 def test_10_tipos_anidados_y_copia() -> None:
     a, _, _ = _trio()
     t = Inscripcion(_actor(), HOY)

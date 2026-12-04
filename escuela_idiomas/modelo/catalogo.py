@@ -5,38 +5,52 @@ referencia partes que existen por sí mismas), jerarquia13.py (clase anidada),
 p10_match.py (``match``).
 """
 
-from .elemento import Curso
-
+from .elemento import Curso,Presencial,EnLinea,Intensivo
 
 class OfertaAcademica:
     """Agregación de cursos: los contiene, pero no los crea ni los destruye."""
 
     def __init__(self, *cursos: Curso) -> None:
-        # TODO E09: implementar `OfertaAcademica.__init__`
-        raise NotImplementedError
+        # HECHO TODO E09: implementar `OfertaAcademica.__init__
+        self.__cursos:dict[str,Curso]={}
+        self.agregar(*cursos)
+
 
     def agregar(self, *cursos: Curso) -> int:
         """Agrega uno o varios; rechaza claves repetidas. Devuelve cuántos agregó."""
-        # TODO E09: implementar `OfertaAcademica.agregar`
-        raise NotImplementedError
+        # HECHO TODO E09: implementar `OfertaAcademica.agregar`
+        contador = 0
+
+        for curso in cursos:
+            if curso.clave not in self.__cursos:
+                self.__cursos[curso.clave] = curso
+                contador += 1
+            else:
+                raise ValueError("El curso ya existe")
+
+        return contador
+
 
     def obtener(self, clave: str) -> Curso:
         """Raises: KeyError si no existe."""
-        # TODO E09: implementar `OfertaAcademica.obtener`
-        raise NotImplementedError
+        # HECHO TODO E09: implementar `OfertaAcademica.obtener`
+        if clave in self.__cursos:
+            return self.__cursos[clave]
+        else:
+            raise KeyError("No existe este curso")
 
     def quitar(self, clave: str) -> Curso:
-        # TODO E09: implementar `OfertaAcademica.quitar`
-        raise NotImplementedError
+        # HECHO TODO E09: implementar `OfertaAcademica.quitar`
+        return self.__cursos.pop(clave)
 
     def todos(self) -> tuple[Curso, ...]:
         """Vista inmutable en orden de inserción."""
-        # TODO E09: implementar `OfertaAcademica.todos`
-        raise NotImplementedError
+        #HECHO TODO E09: implementar `OfertaAcademica.todos`
+        return tuple[self.__cursos.values()]
 
     def __len__(self) -> int:
-        # TODO E09: implementar `OfertaAcademica.__len__`
-        raise NotImplementedError
+        # HECHO TODO E09: implementar `OfertaAcademica.__len__`
+        return len(self.__cursos)
 
     def buscar(self, **criterios: object) -> list[Curso]:
         """Filtra por ``tipo=``, ``texto=`` (en el nombre) y ``precio_max=``.
@@ -44,13 +58,44 @@ class OfertaAcademica:
         Raises:
             ValueError: criterio desconocido.
         """
-        # TODO E09: implementar `OfertaAcademica.buscar`
-        raise NotImplementedError
+        # HECHO TODO E09: implementar `OfertaAcademica.buscar`
+        for criterio in criterios:
+            if criterio not in ("tipo", "texto", "precio_max"):
+                raise ValueError("Criterio desconocido")
+
+        tipo = criterios.get("tipo")
+        texto = criterios.get("texto")
+        precio_max = criterios.get("precio_max")
+
+        cursos = self.__cursos.values()
+        resultado: list[Curso] = []
+
+        for curso in cursos:
+
+            if isinstance(tipo, str) and curso.tipo != tipo:
+                continue
+
+            if isinstance(texto, str) and texto.lower() not in curso.nombre.lower():
+                continue
+
+            if isinstance(precio_max, (int, float)) and curso.precio_base > precio_max:
+                continue
+
+            resultado.append(curso)
+
+        return resultado
+
+
 
     def ordenados(self, por: str = "nombre", descendente: bool = False) -> list[Curso]:
         """Ordena por ``"nombre"``, ``"precio"`` o ``"clave"`` usando ``key=lambda``."""
         # TODO E09: implementar `OfertaAcademica.ordenados`
-        raise NotImplementedError
+        cursos=self.__cursos.values()
+        match por:
+            case "nombre": return sorted(cursos, key=lambda c: c.nombre, reverse=descendente)
+            case "precio": return sorted(cursos, key=lambda c:c.precio_base, reverse=descendente)
+            case "clave": return sorted(cursos, key=lambda c: c.clave, reverse=descendente)
+            case _: raise ValueError("Orden inválido")
 
     def resumen_por_tipo(self) -> dict[str, int]:
         """Cuenta cursos por tipo usando una CLASE LOCAL como acumulador."""
@@ -64,5 +109,13 @@ class OfertaAcademica:
             def sumar(self, tipo: str) -> None:
                 self.cuentas[tipo] = self.cuentas.get(tipo, 0) + 1
 
+
         # TODO E10: implementar `OfertaAcademica.resumen_por_tipo`
-        raise NotImplementedError
+        acumulador=Acumulador()
+
+        for curso in self.__cursos.values():
+            acumulador.sumar(curso.tipo)
+
+        return acumulador.cuentas
+
+
