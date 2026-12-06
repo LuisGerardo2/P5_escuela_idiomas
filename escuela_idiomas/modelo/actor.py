@@ -33,10 +33,14 @@ class Nivel(ABC):
         """Fábrica: ``"BASICO"``, ``"PLATA"`` u ``"ORO"`` → instancia única."""
         #HECHO TODO E06: implementar `Nivel.desde_nombre`
         match nombre.strip().upper():
-            case "BASICO": return Basico()
-            case "PLATA": return Plata()
-            case "ORO": return Oro()
-            case _: raise ValueError("Nivel inválido")
+            case "BASICO":
+                return Basico()
+            case "PLATA":
+                return Plata()
+            case "ORO":
+                return Oro()
+            case _:
+                raise ValueError("Nivel inválido")
 
     def __str__(self) -> str:
         return self.NOMBRE

@@ -8,7 +8,6 @@ Referencias: demo.py y jerarquia13.py (clase anidada), construccion13.py
 import threading
 from datetime import date
 from typing import ClassVar
-import pickle
 
 from .actor import Alumno
 from .clave import Clave
@@ -143,7 +142,7 @@ class Inscripcion:
     def subtotal(self) -> float:
         """Suma de importes de las líneas."""
         #HECHO TODO E08: implementar `Inscripcion.subtotal`
-        return Tarifable.redondear(sum(l.importe() for l in self.lineas))
+        return Tarifable.redondear(sum(linea.importe() for linea in self.lineas))
 
     def descuento(self) -> float:
         """Monto de descuento según el nivel del alumno."""

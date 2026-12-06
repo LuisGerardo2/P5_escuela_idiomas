@@ -10,8 +10,6 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from escuela_idiomas.modelo.elemento import Curso
-
 DDL = DDL = """
             CREATE TABLE IF NOT EXISTS cursos (
                                                   clave        TEXT PRIMARY KEY CHECK (length(clave) = 8),

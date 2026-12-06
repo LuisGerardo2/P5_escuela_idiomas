@@ -10,13 +10,14 @@ from datetime import date
 from pathlib import Path
 from types import TracebackType
 from typing import ClassVar
+
 from ..concurrencia.tarea import TareaPeriodica
 from ..eventos.oyentes import Oyente
 from ..modelo.actor import Alumno
 from ..modelo.catalogo import OfertaAcademica
 from ..modelo.elemento import Curso
 from ..modelo.transaccion import Inscripcion
-from ..persistencia import respaldo, repositorios
+from ..persistencia import respaldo
 from ..persistencia.conexion import abrir
 from ..persistencia.repositorios import (
     RepositorioAlumno,

@@ -134,7 +134,10 @@ class RepositorioInscripcion(Repositorio[Inscripcion]):
 
             con.executemany(
                 "INSERT INTO lineas(inscripcion, curso, dias) VALUES (?, ?, ?)",
-                [(objeto.clave, l.curso.clave, l.dias) for l in objeto.lineas]
+                [
+                    (objeto.clave, linea.curso.clave, linea.dias)
+                    for linea in objeto.lineas
+                ]
             )
 
     def obtener(self, clave: str) -> Inscripcion | None:
@@ -162,15 +165,15 @@ class RepositorioInscripcion(Repositorio[Inscripcion]):
             bool(fila["alertada"])
         )
 
-        for l in self._con.execute(
+        for linea in self._con.execute(
                 "SELECT * FROM lineas WHERE inscripcion=?",
                 (inscripcion.clave,)
         ):
-            curso = self._repo_cursos.obtener(l["curso"])
+            curso = self._repo_cursos.obtener(linea["curso"])
 
             if curso is None:
                 raise ValueError("Curso inexistente")
 
-            inscripcion._restaurar_linea(curso, l["dias"])
+            inscripcion._restaurar_linea(curso, linea["dias"])
 
         return inscripcion

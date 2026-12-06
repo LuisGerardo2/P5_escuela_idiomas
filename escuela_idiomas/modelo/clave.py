@@ -4,7 +4,8 @@ Referencias: construccion03.py (contador como atributo de clase),
 construccion09.py (@classmethod / @staticmethod), thread07.py (sincronización).
 """
 
-import threading,re
+import re
+import threading
 from typing import ClassVar
 
 
@@ -46,8 +47,8 @@ class Clave:
         if not cls.es_valida(clave):
             raise ValueError("La clave no tiene un formato válido")
 
-        prefijo, numero = clave.split("-")
-        numero = int(numero)
+        prefijo, numero_str = clave.split("-")
+        numero = int(numero_str)
 
         with cls._candado:
             actual = cls._contadores.get(prefijo, 0)

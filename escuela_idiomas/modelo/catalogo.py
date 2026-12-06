@@ -5,7 +5,8 @@ referencia partes que existen por sí mismas), jerarquia13.py (clase anidada),
 p10_match.py (``match``).
 """
 
-from .elemento import Curso,Presencial,EnLinea,Intensivo
+from .elemento import Curso
+
 
 class OfertaAcademica:
     """Agregación de cursos: los contiene, pero no los crea ni los destruye."""
@@ -90,12 +91,17 @@ class OfertaAcademica:
     def ordenados(self, por: str = "nombre", descendente: bool = False) -> list[Curso]:
         """Ordena por ``"nombre"``, ``"precio"`` o ``"clave"`` usando ``key=lambda``."""
         # TODO E09: implementar `OfertaAcademica.ordenados`
-        cursos=self.__cursos.values()
+        cursos = self.__cursos.values()
+
         match por:
-            case "nombre": return sorted(cursos, key=lambda c: c.nombre, reverse=descendente)
-            case "precio": return sorted(cursos, key=lambda c:c.precio_base, reverse=descendente)
-            case "clave": return sorted(cursos, key=lambda c: c.clave, reverse=descendente)
-            case _: raise ValueError("Orden inválido")
+            case "nombre":
+                return sorted(cursos, key=lambda c: c.nombre, reverse=descendente)
+            case "precio":
+                return sorted(cursos, key=lambda c: c.precio_base, reverse=descendente)
+            case "clave":
+                return sorted(cursos, key=lambda c: c.clave, reverse=descendente)
+            case _:
+                raise ValueError("Orden inválido")
 
     def resumen_por_tipo(self) -> dict[str, int]:
         """Cuenta cursos por tipo usando una CLASE LOCAL como acumulador."""
