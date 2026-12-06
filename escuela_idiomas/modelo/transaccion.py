@@ -34,6 +34,8 @@ class Inscripcion:
 
         def __init__(self, contenedora: "Inscripcion", curso: Curso, dias: int) -> None:
             #HECHO TODO E07: implementar `Inscripcion.Linea.__init__`
+            if type(dias) is not int or dias < 1:
+                raise ValueError("Los días deben ser enteros positivos")
             self._contenedora=contenedora
             self._curso=curso
             self._dias=dias

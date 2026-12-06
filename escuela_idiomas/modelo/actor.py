@@ -89,9 +89,9 @@ class Alumno:
     ) -> None:
         """Nivel por omisión: ``Basico()``."""
         # HECHO TODO E06: implementar `Alumno.__init__`
-        self._nombre=nombre
-        self._correo=correo
-        self._nivel = nivel if nivel is not None else Basico()
+        self.nombre = nombre
+        self.correo = correo
+        self.nivel = nivel if nivel is not None else Basico()
         self.__clave = clave if clave is not None else Clave.siguiente(self.PREFIJO)
         Clave.registrar(self.__clave)
 
@@ -116,8 +116,17 @@ class Alumno:
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
-        #HECHO TODO E06: implementar `Alumno.nombre`
-        self._nombre=valor
+        # HECHO TODO E06: implementar `Alumno.nombre`
+        if not valor.strip():
+            raise ValueError("El nombre no puede estar vacío")
+
+        if valor != valor.strip():
+            raise ValueError("El nombre no puede iniciar ni terminar con espacios")
+
+        if any(c.isdigit() for c in valor):
+            raise ValueError("El nombre no puede contener números")
+
+        self._nombre = valor
 
     @property
     def correo(self) -> str:
@@ -138,8 +147,11 @@ class Alumno:
 
     @nivel.setter
     def nivel(self, valor: Nivel) -> None:
-        #HECHO TODO E06: implementar `Alumno.nivel`
-        self._nivel=valor
+        # HECHO TODO E06: implementar `Alumno.nivel`
+        if not isinstance(valor, Nivel):
+            raise ValueError("Nivel inválido")
+
+        self._nivel = valor
 
     def descuento(self) -> float:
         """Delegación en el nivel (polimorfismo)."""

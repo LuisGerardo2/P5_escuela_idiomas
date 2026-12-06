@@ -51,9 +51,15 @@ class Curso(Tarifable):
     @nombre.setter
     def nombre(self, valor: str) -> None:
         # HECHO TODO E04: implementar `Curso.nombre`
-        if not valor.strip():
-            raise ValueError("Nombre vacío")
-        self._nombre = valor.strip()
+        valor = valor.strip()
+
+        if not any(c.isalpha() for c in valor):
+            raise ValueError("El nombre debe contener letras")
+
+        if not valor.isprintable():
+            raise ValueError("El nombre contiene caracteres inválidos")
+
+        self._nombre = valor
 
     @property
     def precio_base(self) -> float:
