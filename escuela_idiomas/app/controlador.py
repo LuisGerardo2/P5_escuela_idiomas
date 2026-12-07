@@ -171,6 +171,8 @@ def poblar_demo(servicio: ServicioIdiomas) -> None:
     servicio.cambiar_estado(cerrada.clave, "CERRADA")
     cancelada = servicio.abrir(actores[0].clave)
     servicio.cambiar_estado(cancelada.clave, "CANCELADA")
+
+
 """
     # Inscripción abierta sin líneas para probar la cancelación.
     abierta_antigua = servicio.abrir(

@@ -1,4 +1,5 @@
 """Vista de alumnos y formulario de alta."""
+
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
@@ -20,7 +21,9 @@ class VistaAlumnos(ttk.Frame):
         self.dialogo.withdraw()
         self.dialogo.title("Nuevo alumno")
         self.dialogo.protocol("WM_DELETE_WINDOW", self.dialogo.withdraw)
-        ttk.Button(self, text="+ Nuevo alumno", command=self._mostrar).pack(side="top", anchor="e", before=self.tabla, pady=(0,10))
+        ttk.Button(self, text="+ Nuevo alumno", command=self._mostrar).pack(
+            side="top", anchor="e", before=self.tabla, pady=(0, 10)
+        )
         self.formulario = Formulario(self.dialogo, "Registrar alumno")
         self.formulario.pack(fill="both", expand=True, padx=18, pady=18)
         self.formulario.campo("nombre", "Nombre")
@@ -45,6 +48,7 @@ class VistaAlumnos(ttk.Frame):
 
     def _alta(self) -> None:
         """Envía los datos al controlador y muestra el resultado."""
+
         def accion() -> str:
             f = self.formulario
             datos = (f.valor("nombre"), f.valor("correo"), f.valor("nivel"))
@@ -52,6 +56,7 @@ class VistaAlumnos(ttk.Frame):
             self._limpiar()
             self.dialogo.withdraw()
             return "Registro guardado."
+
         ejecutar(self, accion, self.actualizar)
 
     def refrescar(self) -> None:

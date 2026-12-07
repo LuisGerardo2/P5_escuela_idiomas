@@ -1,11 +1,12 @@
 """Vista del catálogo y alta de cursos."""
+
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import messagebox, ttk
 
 from ..app.controlador import TIPOS, Controlador, Fila
-from .componentes import Formulario, Tabla, ejecutar
 from .atributos import descripcion_atributo, etiqueta_atributo
+from .componentes import Formulario, Tabla, ejecutar
 
 
 class VistaCursos(ttk.Frame):
@@ -16,24 +17,36 @@ class VistaCursos(ttk.Frame):
         self.controlador = controlador
         self.actualizar = actualizar
         filtros = ttk.Frame(self)
-        filtros.pack(fill="x", pady=(0,10))
+        filtros.pack(fill="x", pady=(0, 10))
         self.texto = tk.StringVar(master=self)
         self.tipo_filtro = tk.StringVar(master=self, value="Todos")
         self.maximo = tk.StringVar(master=self)
         self.filtros_activos: tuple[str, str, float | None] = ("", "Todos", None)
         ttk.Label(filtros, text="Buscar").pack(side="left")
         ttk.Entry(filtros, textvariable=self.texto, width=18).pack(side="left", padx=5)
-        ttk.Combobox(filtros, textvariable=self.tipo_filtro, values=("Todos", *TIPOS), state="readonly", width=8).pack(side="left", padx=5)
+        ttk.Combobox(
+            filtros, textvariable=self.tipo_filtro, values=("Todos", *TIPOS), state="readonly", width=8
+        ).pack(side="left", padx=5)
         ttk.Label(filtros, text="Precio máx.").pack(side="left")
         ttk.Entry(filtros, textvariable=self.maximo, width=9).pack(side="left", padx=5)
-        self.tabla = Tabla(self, {"clave": "Clave", "tipo": "Tipo", "nombre": "Curso",
-                                  "precio": "Precio base", "descripcion": "Atributo"})
+        self.tabla = Tabla(
+            self,
+            {
+                "clave": "Clave",
+                "tipo": "Tipo",
+                "nombre": "Curso",
+                "precio": "Precio base",
+                "descripcion": "Atributo",
+            },
+        )
         self.tabla.pack(fill="both", expand=True)
         self.dialogo = tk.Toplevel(self)
         self.dialogo.withdraw()
         self.dialogo.title("Nuevo curso")
         self.dialogo.protocol("WM_DELETE_WINDOW", self.dialogo.withdraw)
-        ttk.Button(self, text="+ Nuevo curso", command=self._mostrar).pack(side="top", anchor="e", before=self.tabla, pady=(0,10))
+        ttk.Button(self, text="+ Nuevo curso", command=self._mostrar).pack(
+            side="top", anchor="e", before=self.tabla, pady=(0, 10)
+        )
 
         self.formulario = Formulario(self.dialogo, "Registrar curso")
         self.formulario.pack(fill="both", expand=True, padx=18, pady=18)
@@ -70,6 +83,7 @@ class VistaCursos(ttk.Frame):
 
     def _alta(self) -> None:
         """Convierte entradas a tipos simples; el dominio valida los valores."""
+
         def accion() -> str:
             f = self.formulario
             datos = (f.valor("nombre"), f.valor("precio"), f.valor("atributo"))
@@ -77,6 +91,7 @@ class VistaCursos(ttk.Frame):
             self._limpiar()
             self.dialogo.withdraw()
             return "Registro guardado."
+
         ejecutar(self, accion, self.actualizar)
 
     def _buscar(self) -> None:
@@ -92,7 +107,6 @@ class VistaCursos(ttk.Frame):
         self._cargar(self.controlador.filtrar_cursos(*self.filtros_activos))
 
     def _cargar(self, filas: list[Fila]) -> None:
-        self.tabla.cargar([
-            {**fila, "descripcion": descripcion_atributo(fila["tipo"], fila["atributo"])}
-            for fila in filas
-        ])
+        self.tabla.cargar(
+            [{**fila, "descripcion": descripcion_atributo(fila["tipo"], fila["atributo"])} for fila in filas]
+        )

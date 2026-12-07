@@ -1,16 +1,18 @@
 """Composición de la aplicación de escritorio; administra el ciclo del servicio."""
+
 import argparse
 from datetime import date
 
-from escuela_idiomas.servicio.servicio import ServicioIdiomas
 from escuela_idiomas.app.controlador import Controlador, poblar_demo, reloj_demo
+from escuela_idiomas.servicio.servicio import ServicioIdiomas
 
 
 def main() -> None:
     """Abre datos.db automáticamente y detiene el monitor al cerrar la UI."""
     parser = argparse.ArgumentParser(description="Escuela de idiomas")
-    parser.add_argument("--demo-monitor", action="store_true",
-                        help="Usa datos_demo_monitor.db y un reloj adelantado")
+    parser.add_argument(
+        "--demo-monitor", action="store_true", help="Usa datos_demo_monitor.db y un reloj adelantado"
+    )
     args = parser.parse_args()
     ruta = "datos_demo_monitor.db" if args.demo_monitor else "datos.db"
     # Importación local: el controlador no depende de Tkinter.

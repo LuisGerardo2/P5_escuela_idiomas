@@ -92,7 +92,6 @@ class Curso(Tarifable):
 
     @abstractmethod
     def valor_atributo(self) -> int:
-
         """Valor del atributo distintivo del subtipo (para persistencia)."""
 
     def _calcular(self, dias: int) -> float:
@@ -199,7 +198,7 @@ class Presencial(Certificable, Curso):
     @horas_semana.setter
     def horas_semana(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Presencial.horas_semana`
-        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and  2 <= int(valor) <= 20:
+        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and 2 <= int(valor) <= 20:
             self._horas_semana = valor
         else:
             raise ValueError("Las horas deben ser un número entero entre 2 y 20.")
@@ -273,8 +272,8 @@ class Intensivo(Certificable, ConMaterial, Curso):
     @nivel_mcer.setter
     def nivel_mcer(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Intensivo.nivel_mcer`
-        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and  1 <= valor <= 6:
-            self._nivel_mcer =int(valor)
+        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and 1 <= valor <= 6:
+            self._nivel_mcer = int(valor)
         else:
             raise ValueError("El nivel debe ser un número entero entre 1 y 6.")
 

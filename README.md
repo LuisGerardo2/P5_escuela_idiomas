@@ -35,9 +35,19 @@ Tkinter se seleccionó porque está incluido en la biblioteca estándar de Pytho
 La comunicación de los eventos entre el hilo del monitor y el de la interfaz se realiza mediante OyenteCola y el método after() de Tkinter, que hace posible revisar los eventos de forma periódica y actualizar la interfaz de manera segura.
 
 ## Decisiones de diseño
-<Describe al menos 5 decisiones: p. ej. por qué `Linea` es anidada, cómo resolviste la colisión de
-`recargo()`, por qué `Nivel` es Singleton, cómo garantizas que la UI no ejecuta SQL.>
+### Decisiones de diseño
 
+Se definió `Linea` como una clase anidada dentro de `Inscripcion` porque depende de esta para existir, representando así una composición. Además, las líneas se devuelven mediante una tupla para evitar que se modifiquen directamente desde el exterior.
+Para resolver la colisión de `recargo()` por la herencia múltiple, se decidió redefinir este método en `Intensivo`, sumando los recargos de `Certificable` y `ConMaterial`, sin depender del orden de resolución de métodos (MRO).
+Se implementó el patrón Singleton en `Nivel` para tener una única instancia por cada nivel (`Basico`, `Plata` y `Oro`), evitando crear objetos innecesarios que representan el mismo descuento.
+
+Se decidió que la interfaz gráfica se comunique exclusivamente mediante `Controlador`, evitando que ejecute SQL o implemente lógica de negocio. Para recibir los eventos del monitor se utilizó `OyenteCola` junto con `after()` de Tkinter.
+
+Se utilizaron `Lock` en `Clave` y `RLock` en `Inscripcion` para evitar condiciones de carrera. Debido a que los candados no son serializables, se excluyen al realizar el respaldo y se recrean al restaurarlo.
+
+Se integró `Regla` en `OfertaAcademica.buscar()` para aprovechar la programación funcional y combinar los criterios de búsqueda sin duplicar la lógica de filtrado.
+
+Finalmente, se agregaron los métodos `detalle_inscripcion()`, `filtrar_cursos()` y `acciones_inscripcion()` en `Controlador` para facilitar la consulta de registros, el filtrado de cursos y la selección de transiciones válidas desde la interfaz gráfica.
 ## Decisiones deducidas (pensamiento crítico)
 Escalas y recargos. Se plantearon sistemas de ecuaciones que contemplaban la multiplicación y la división del atributo por la escala. Se resolvieron por igualación y se seleccionó la fórmula cuyo resultado era una escala entera. Los resultados se comprobaron con los demás ejemplos y las pruebas selladas.
 
@@ -52,7 +62,9 @@ Tabla de transiciones. Se tomó como referencia un proyecto previo y se establec
 Tabla lineas. Se consideró una entidad débil, cuya clave primaria está compuesta por las claves foráneas de inscripción y curso para impedir duplicados. Se comprobó que los días sean números enteros mayores o iguales a uno. Se aplicó ON DELETE CASCADE para inscripciones, ON DELETE RESTRICT para cursos y ON UPDATE CASCADE para ambas claves.
 
 ## Capturas
-<Inserta capturas de la UI mostrando los 4 estados y una alerta del monitor.>
+![5 inscripciones en 4 estados](./pruebas/estados.jpeg)
+
+![Alerta por iniciar inscripción](./pruebas/alerta.jpeg)
 
 ## Requisitos de entrega
 1. Todo en Git salvo el video (su enlace va arriba).

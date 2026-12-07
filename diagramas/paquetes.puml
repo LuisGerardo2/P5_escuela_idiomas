@@ -1,7 +1,19 @@
 @startuml paquetes
 skinparam dpi 150
 skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam package {
+  BackgroundColor #FDFDFD
+  BorderColor #2F4F6F
+}
+skinparam arrow {
+  Color #2F4F6F
+}
+
 title Escuela de idiomas — paquetes y dependencias permitidas
+
 package "escuela_idiomas" {
   package ui
   package app
@@ -12,15 +24,27 @@ package "escuela_idiomas" {
   package concurrencia
   package persistencia
 }
+
 ui ..> app : sólo importa app.controlador
 app ..> servicio
 app ..> modelo
+app ..> eventos
+
 servicio ..> modelo
 servicio ..> eventos
 servicio ..> concurrencia
 servicio ..> persistencia
+
 funcional ..> modelo
 persistencia ..> modelo
-note bottom of persistencia : sqlite3 + pickle\n(únicos módulos con SQL)
-note right of ui : sin sqlite3, sin SQL,\nsin reglas de negocio
+
+note bottom of persistencia
+  sqlite3 + pickle
+  (únicos módulos con SQL y respaldo)
+end note
+
+note right of ui
+  sin sqlite3, sin SQL,
+  sin reglas de negocio
+end note
 @enduml

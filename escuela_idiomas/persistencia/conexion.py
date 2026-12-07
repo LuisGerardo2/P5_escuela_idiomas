@@ -42,7 +42,7 @@ DDL = DDL = """
                 ON DELETE RESTRICT ON UPDATE CASCADE,
                 dias INTEGER NOT NULL CHECK(typeof(dias)='integer' AND dias>=1),
                 PRIMARY KEY (inscripcion, curso)
-                ); 
+                );
             """
 
 

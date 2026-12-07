@@ -1,11 +1,12 @@
 """Vista de inscripciones: apertura, líneas y cambios de estado."""
+
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
 
 from ..app.controlador import Controlador
-from .componentes import Formulario, Tabla, ejecutar
 from .atributos import descripcion_atributo
+from .componentes import Formulario, Tabla, ejecutar
 
 
 class VistaInscripciones(ttk.Frame):
@@ -25,8 +26,17 @@ class VistaInscripciones(ttk.Frame):
         ventana = lienzo.create_window((0, 0), window=contenido, anchor="nw")
         contenido.bind("<Configure>", lambda _: lienzo.configure(scrollregion=lienzo.bbox("all")))
         lienzo.bind("<Configure>", lambda e: lienzo.itemconfigure(ventana, width=e.width))
-        self.tabla = Tabla(contenido, {"clave": "Clave", "alumno": "Alumno", "fecha": "Fecha",
-                                  "estado": "Estado", "lineas": "Líneas", "total": "Total"})
+        self.tabla = Tabla(
+            contenido,
+            {
+                "clave": "Clave",
+                "alumno": "Alumno",
+                "fecha": "Fecha",
+                "estado": "Estado",
+                "lineas": "Líneas",
+                "total": "Total",
+            },
+        )
         self.tabla.arbol.configure(height=6)
         ttk.Button(self.tabla, text="Ver detalle", command=self._detalle).grid(row=2, column=0, sticky="e")
         self.tabla.pack(fill="x")
@@ -56,7 +66,11 @@ class VistaInscripciones(ttk.Frame):
         fila = self.filas.get(seleccion[0], {}) if seleccion else {}
         estado = fila.get("estado", "")
         opciones, admite_lineas = self.controlador.acciones_inscripcion(fila.get("clave", ""))
-        self.detalle.configure(text=f'{fila["clave"]} · {estado} · Total ${fila["total"]}' if fila else "Selecciona una inscripción")
+        self.detalle.configure(
+            text=f"{fila['clave']} · {estado} · Total ${fila['total']}"
+            if fila
+            else "Selecciona una inscripción"
+        )
         self.boton_linea.configure(state="normal" if admite_lineas else "disabled")
         self.linea.combos["curso"].configure(state="readonly" if admite_lineas else "disabled")
         self.boton_estado.configure(state="normal" if opciones else "disabled")
@@ -71,25 +85,40 @@ class VistaInscripciones(ttk.Frame):
             ventana = tk.Toplevel(self)
             ventana.title(f"Detalle de {clave}")
             ventana.geometry("900x400")
-            tabla = Tabla(ventana, {"nombre": "Curso", "tipo": "Tipo", "atributo": "Atributo",
-                                     "dias": "Días", "importe": "Importe"})
+            tabla = Tabla(
+                ventana,
+                {
+                    "nombre": "Curso",
+                    "tipo": "Tipo",
+                    "atributo": "Atributo",
+                    "dias": "Días",
+                    "importe": "Importe",
+                },
+            )
             tabla.pack(fill="both", expand=True, padx=12, pady=12)
-            tabla.cargar([
-                {**fila, "atributo": descripcion_atributo(fila["tipo"], fila["atributo"])}
-                for fila in filas
-            ])
+            tabla.cargar(
+                [{**fila, "atributo": descripcion_atributo(fila["tipo"], fila["atributo"])} for fila in filas]
+            )
             ttk.Label(ventana, text=self.detalle.cget("text")).pack(pady=8)
             return "Detalle consultado."
+
         try:
             accion()
         except ValueError as error:
             from tkinter import messagebox
+
             messagebox.showerror("Selección", str(error), parent=self)
 
     def _abrir(self) -> None:
         """Abre una inscripción para el alumno elegido."""
-        ejecutar(self, lambda: "Inscripción abierta: " + self.controlador.abrir(
-            self.apertura.valor("alumno").split(" | ", 1)[0]), self._tras_abrir)
+        ejecutar(
+            self,
+            lambda: (
+                "Inscripción abierta: "
+                + self.controlador.abrir(self.apertura.valor("alumno").split(" | ", 1)[0])
+            ),
+            self._tras_abrir,
+        )
 
     def _tras_abrir(self) -> None:
         self.actualizar()
@@ -97,12 +126,15 @@ class VistaInscripciones(ttk.Frame):
 
     def _agregar(self) -> None:
         """Envía clave, curso y días sin validar reglas de negocio."""
+
         def accion() -> str:
-            self.controlador.agregar(self.tabla.clave(), self.linea.valor("curso").split(" | ", 1)[0],
-                                     self.linea.valor("dias"))
+            self.controlador.agregar(
+                self.tabla.clave(), self.linea.valor("curso").split(" | ", 1)[0], self.linea.valor("dias")
+            )
             self.linea.campos["dias"].set("")
             self.linea.campos["curso"].set("")
             return "Línea agregada."
+
         ejecutar(self, accion, self._tras_agregar)
 
     def _tras_agregar(self) -> None:
@@ -111,9 +143,11 @@ class VistaInscripciones(ttk.Frame):
 
     def _cambiar(self) -> None:
         """Solicita la transición; el dominio decide si es válida."""
+
         def accion() -> str:
             self.controlador.cambiar(self.tabla.clave(), self.estado.valor("estado"))
             return "Estado actualizado."
+
         ejecutar(self, accion, self.actualizar)
 
     def refrescar(self) -> None:
@@ -122,9 +156,11 @@ class VistaInscripciones(ttk.Frame):
         self.filas = {f["clave"]: f for f in filas}
         self.tabla.cargar(filas)
         self._seleccion()
-        for formulario, campo, filas in ((self.apertura, "alumno", self.controlador.alumnos()),
-                                         (self.linea, "curso", self.controlador.cursos())):
-            opciones = tuple(f'{fila["clave"]} | {fila["nombre"]}' for fila in filas)
+        for formulario, campo, filas in (
+            (self.apertura, "alumno", self.controlador.alumnos()),
+            (self.linea, "curso", self.controlador.cursos()),
+        ):
+            opciones = tuple(f"{fila['clave']} | {fila['nombre']}" for fila in filas)
             formulario.combos[campo].configure(values=opciones)
             if formulario.valor(campo) not in opciones:
                 formulario.campos[campo].set(opciones[0] if opciones else "")

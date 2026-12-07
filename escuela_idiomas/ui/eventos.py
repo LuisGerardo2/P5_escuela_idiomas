@@ -1,4 +1,5 @@
 """Consumo de eventos en el hilo de Tkinter mediante after()."""
+
 import tkinter as tk
 from collections.abc import Callable
 from datetime import datetime
@@ -22,11 +23,15 @@ class VistaEventos(ttk.Frame):
 
     def _revisar(self) -> None:
         """Solicita revisión manual; no reproduce las reglas del monitor."""
+
         def accion() -> str:
             canceladas, alertas = self.controlador.revisar()
             total = sum(f["estado"] == "CANCELADA" for f in self.controlador.inscripciones())
-            return (f"Nuevas cancelaciones automáticas: {canceladas}; alertas nuevas: {alertas}\n"
-                    f"Total de inscripciones canceladas: {total}")
+            return (
+                f"Nuevas cancelaciones automáticas: {canceladas}; alertas nuevas: {alertas}\n"
+                f"Total de inscripciones canceladas: {total}"
+            )
+
         ejecutar(self, accion, self.actualizar)
 
     def recibir(self, eventos: list[str]) -> None:

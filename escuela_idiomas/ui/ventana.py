@@ -1,4 +1,5 @@
 """Ventana principal: composición de vistas y ciclo de eventos de Tkinter."""
+
 import tkinter as tk
 from tkinter import ttk
 
@@ -19,7 +20,8 @@ class Ventana:
         self.root.title("Escuela de idiomas | Gestión académica")
         self.root.geometry("1050x790")
         self.root.minsize(850, 690)
-        from .tema import configurar, OSCURO, ACENTO, FONDO
+        from .tema import ACENTO, FONDO, OSCURO, configurar
+
         configurar(self.root)
         self.root.configure(bg=FONDO)
         self.estado = tk.StringVar(master=self.root, value="Listo · monitor activo")
@@ -27,14 +29,27 @@ class Ventana:
         menu = tk.Frame(self.root, bg=OSCURO, width=205)
         menu.pack(side="left", fill="y")
         menu.pack_propagate(False)
-        tk.Label(menu, text="ESCUELA DE\nIDIOMAS", bg=OSCURO, fg="white", justify="left",
-                 font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=18, pady=(25, 8))
-        tk.Label(menu, text="Gestión académica", bg=OSCURO, fg="#a5b4c8").pack(anchor="w", padx=18, pady=(0,25))
-        tk.Label(menu, text="BD: " + ("datos_demo_monitor.db" if demostracion else "datos.db"), bg=OSCURO, fg="#a5b4c8").pack(side="bottom", pady=15)
+        tk.Label(
+            menu,
+            text="ESCUELA DE\nIDIOMAS",
+            bg=OSCURO,
+            fg="white",
+            justify="left",
+            font=("Segoe UI", 18, "bold"),
+        ).pack(anchor="w", padx=18, pady=(25, 8))
+        tk.Label(menu, text="Gestión académica", bg=OSCURO, fg="#a5b4c8").pack(
+            anchor="w", padx=18, pady=(0, 25)
+        )
+        tk.Label(
+            menu,
+            text="BD: " + ("datos_demo_monitor.db" if demostracion else "datos.db"),
+            bg=OSCURO,
+            fg="#a5b4c8",
+        ).pack(side="bottom", pady=15)
         cuerpo = ttk.Frame(self.root, padding=16)
         cuerpo.pack(side="left", fill="both", expand=True)
         self.titulo = ttk.Label(cuerpo, font=("Segoe UI", 23, "bold"))
-        self.titulo.pack(anchor="w", pady=(0,12))
+        self.titulo.pack(anchor="w", pady=(0, 12))
         panel = ttk.Frame(cuerpo)
         panel.pack(fill="both", expand=True)
         self.cursos = VistaCursos(panel, controlador, self.refrescar)
@@ -42,9 +57,15 @@ class Ventana:
         self.inscripciones = VistaInscripciones(panel, controlador, self.refrescar)
         self.reportes = VistaReportes(panel, controlador)
         self.eventos = VistaEventos(panel, controlador, self.refrescar)
-        self.vistas = {"Resumen": self.reportes, "Cursos": self.cursos, "Alumnos": self.alumnos,
-                       "Inscripciones": self.inscripciones, "Monitor y eventos": self.eventos}
+        self.vistas = {
+            "Resumen": self.reportes,
+            "Cursos": self.cursos,
+            "Alumnos": self.alumnos,
+            "Inscripciones": self.inscripciones,
+            "Monitor y eventos": self.eventos,
+        }
         self.botones = {}
+
         def mostrar(nombre):
             for vista in self.vistas.values():
                 vista.pack_forget()
@@ -52,10 +73,22 @@ class Ventana:
             self.titulo.configure(text=nombre)
             for clave, boton in self.botones.items():
                 boton.configure(bg=ACENTO if clave == nombre else OSCURO)
+
         for nombre in self.vistas:
-            boton = tk.Button(menu, text=nombre, anchor="w", bg=OSCURO, fg="white", relief="flat",
-                              activebackground=ACENTO, activeforeground="white", padx=14, pady=12,
-                              font=("Segoe UI", 11, "bold"), command=lambda n=nombre: mostrar(n))
+            boton = tk.Button(
+                menu,
+                text=nombre,
+                anchor="w",
+                bg=OSCURO,
+                fg="white",
+                relief="flat",
+                activebackground=ACENTO,
+                activeforeground="white",
+                padx=14,
+                pady=12,
+                font=("Segoe UI", 11, "bold"),
+                command=lambda n=nombre: mostrar(n),
+            )
             boton.pack(fill="x", padx=12, pady=3)
             self.botones[nombre] = boton
         mostrar("Resumen")

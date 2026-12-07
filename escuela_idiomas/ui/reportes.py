@@ -1,10 +1,11 @@
 """Presentación gráfica de los cuatro reportes calculados por el servicio."""
+
 import ast
 import tkinter as tk
 from tkinter import ttk
 
 from ..app.controlador import Controlador
-from .graficas import GraficaBarras, GraficaAnillo
+from .graficas import GraficaAnillo, GraficaBarras
 
 
 class VistaReportes(ttk.Frame):
@@ -27,7 +28,9 @@ class VistaReportes(ttk.Frame):
             tarjeta = ttk.LabelFrame(self.contenido, text=nombre, padding=10)
             tarjeta.grid(row=i // 2, column=i % 2, sticky="nsew", padx=5, pady=5)
             if nombre == "Ticket promedio":
-                ttk.Label(tarjeta, text=f"${float(valor):,.2f}", font=("Segoe UI", 26, "bold")).pack(expand=True)
+                ttk.Label(tarjeta, text=f"${float(valor):,.2f}", font=("Segoe UI", 26, "bold")).pack(
+                    expand=True
+                )
                 ttk.Label(tarjeta, text="Inscripciones cerradas").pack()
                 continue
             # literal_eval interpreta únicamente literales, no ejecuta código.
@@ -36,5 +39,6 @@ class VistaReportes(ttk.Frame):
             if nombre == "Conteo por estado":
                 GraficaAnillo(tarjeta, [(str(k), float(v)) for k, v in pares]).pack(fill="both", expand=True)
                 continue
-            GraficaBarras(tarjeta, [(str(k), float(v)) for k, v in pares],
-                          "$" if nombre == "Ingresos por tipo" else "").pack(fill="both", expand=True)
+            GraficaBarras(
+                tarjeta, [(str(k), float(v)) for k, v in pares], "$" if nombre == "Ingresos por tipo" else ""
+            ).pack(fill="both", expand=True)

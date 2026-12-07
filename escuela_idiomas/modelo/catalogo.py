@@ -5,8 +5,8 @@ referencia partes que existen por sí mismas), jerarquia13.py (clase anidada),
 p10_match.py (``match``).
 """
 
-from .elemento import Curso
 from ..funcional.reglas import Regla, de_tipo, precio_maximo
+from .elemento import Curso
 
 
 class OfertaAcademica:
@@ -73,9 +73,7 @@ class OfertaAcademica:
             regla = regla.y(de_tipo(tipo))
 
         if isinstance(texto, str):
-            regla = regla.y(
-                Regla(lambda c: texto.lower() in c.nombre.lower())
-            )
+            regla = regla.y(Regla(lambda c: texto.lower() in c.nombre.lower()))
 
         if isinstance(precio_max, (int, float)):
             regla = regla.y(precio_maximo(precio_max))

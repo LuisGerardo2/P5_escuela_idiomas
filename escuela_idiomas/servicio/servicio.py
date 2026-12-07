@@ -48,7 +48,7 @@ class ServicioIdiomas:
     def __init__(
         self,
         ruta_bd: str = ":memory:",
-        reloj: Callable[[], date] =date.today,
+        reloj: Callable[[], date] = date.today,
     ) -> None:
         """``reloj`` inyectable para pruebas deterministas."""
         self._ruta_bd = ruta_bd
@@ -122,7 +122,7 @@ class ServicioIdiomas:
         # HECHO TODO E15: implementar `ServicioIdiomas.alumnos`
         return self._repo_alumnos.todos()
 
-    def abrir(self, clave_alumno: str,fecha: date | None = None) -> Inscripcion:
+    def abrir(self, clave_alumno: str, fecha: date | None = None) -> Inscripcion:
         """Abre una inscripcion con la fecha del reloj inyectado."""
         # HECHO TODO E15: implementar `ServicioIdiomas.abrir`
         alumno = self._repo_alumnos.obtener(clave_alumno)

@@ -2,155 +2,516 @@
 skinparam classAttributeIconSize 0
 skinparam dpi 150
 skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam class {
   BackgroundColor #FDFDFD
   BorderColor #2F4F6F
   ArrowColor #2F4F6F
 }
 hide empty members
-title Escuela de idiomas — diagrama de clases (esqueleto: INCOMPLETO, debes actualizarlo)
+title Escuela de idiomas — Diagrama de clases
 
 package modelo {
   abstract class Tarifable <<ABC>> {
-    {static} MONEDA : str
-    {static} IVA : float
-    + cotizar(dias:int) : float
-    + cotizar_con_iva(dias:int) : float
-    # {abstract} _calcular(dias:int) : float
-    {static} + redondear(v:float) : float
+    {static} + MONEDA : str
+    {static} + IVA : float
+    + cotizar(dias: int) : float
+    + cotizar_con_iva(dias: int) : float
+    # {abstract} _calcular(dias: int) : float
+    {static} + redondear(valor: float) : float
     {classifier} + moneda() : str
   }
-  class Clave {
+
+  class Clave <<utilidad>> {
     {static} - _contadores : dict
     {static} - _candado : Lock
-    {static} + es_valida(t:str) : bool
-    {classifier} + siguiente(prefijo:str) : str
-    {classifier} + registrar(clave:str)
+    {static} + es_valida(texto: str) : bool
+    {classifier} + siguiente(prefijo: str) : str
+    {classifier} + registrar(clave: str) : None
+    {classifier} + reiniciar() : None
   }
-  abstract class Curso {
+
+  abstract class Curso <<ABC>> {
+    {static} + PREFIJO : str
+    {static} + ESCALA : int
     - __clave : str
-    # _nombre : str
-    # _precio_base : float
+    - _nombre : str
+    - _precio_base : float
+    + clave : str <<property>>
+    + nombre : str <<property>>
+    + precio_base : float <<property>>
     + tipo : str <<property>>
-    + {abstract} factor() : float
-    + {abstract} valor_atributo() : int
     + recargo() : float
+    + factor() : float
+    + {abstract} valor_atributo() : int
+    # _calcular(dias: int) : float
     + copiar() : Curso
-    {static} + crear(prefijo, nombre, precio, valor, clave) : Curso
+    {static} + crear(...) : Curso
+    {static} - _es_convertible(valor, tipo) : bool
+    + __str__() : str
   }
-  class Capacidad {
+
+  abstract class Capacidad <<mixin>> {
     + recargo() : float
     + etiquetas() : list[str]
   }
-  class Certificable {
-    {static} RECARGO : float = ?
-  }
-  class ConMaterial {
-    {static} RECARGO : float = ?
-  }
-  class Presencial <<PRE>> {
-    # _horas_semana : int  (2..20)
-    {static} ESCALA : int = ?
-    + factor() : float
-  }
-  class EnLinea <<LIN>> {
-    # _sesiones : int  (4..48)
-    {static} ESCALA : int = ?
-    + factor() : float
-  }
-  class Intensivo <<INT>> {
-    # _nivel_mcer : int  (1..6)
-    {static} ESCALA : int = ?
-    + factor() : float
-    + recargo() : float  ' colisión
+
+  class Certificable <<mixin>> {
+    {static} + RECARGO : float
+    + recargo() : float
+    + etiquetas() : list[str]
   }
 
-  abstract class Nivel <<Singleton>> {
+  class ConMaterial <<mixin>> {
+    {static} + RECARGO : float
+    + recargo() : float
+    + etiquetas() : list[str]
+  }
+
+  class Presencial <<PRE>> {
+    - _horas_semana : int
+    + horas_semana : int <<property>>
+    + valor_atributo() : int
+  }
+
+  class EnLinea <<LIN>> {
+    - _sesiones : int
+    + sesiones : int <<property>>
+    + valor_atributo() : int
+  }
+
+  class Intensivo <<INT>> {
+    - _nivel_mcer : int
+    + nivel_mcer : int <<property>>
+    + valor_atributo() : int
+    + recargo() : float
+  }
+
+  abstract class Nivel <<Singleton, ABC>> {
+    {static} + NOMBRE : str
     {static} - _instancia : Nivel
     + __new__(cls) : Nivel
     + {abstract} descuento() : float
-    {static} + desde_nombre(n:str) : Nivel
+    {static} + desde_nombre(nombre: str) : Nivel
+    + __str__() : str
   }
-  class Basico
-  class Plata
-  class Oro
-  class Alumno <<ALU>> {
-    - __clave : str
-    # _nombre, _correo
-    {classifier} + desde_texto(t:str) : Alumno
+
+  class Basico <<Singleton>> {
     + descuento() : float
   }
-  class Inscripcion <<INS>> {
-    {static} TRANSICIONES : dict
-    - __estado : str
-    - __lineas : list[Linea]
-    # _candado : Lock
-    + alertada : bool
-    + agregar(curso, dias) : Linea
-    + cambiar_estado(nuevo:str)
-    + subtotal() / descuento() / total()
-    + __getstate__() / __setstate__()
+
+  class Plata <<Singleton>> {
+    + descuento() : float
   }
-  class "Inscripcion.Linea" as Linea {
-    - __contenedora : Inscripcion
-    - __curso : Curso
-    - __dias : int
+
+  class Oro <<Singleton>> {
+    + descuento() : float
+  }
+
+  class Alumno <<entidad>> {
+    {static} + PREFIJO : str
+    - __clave : str
+    - _nombre : str
+    - _correo : str
+    - _nivel : Nivel
+    + clave : str <<property>>
+    + nombre : str <<property>>
+    + correo : str <<property>>
+    + nivel : Nivel <<property>>
+    {classifier} + desde_texto(texto: str) : Alumno
+    + descuento() : float
+    + __str__() : str
+  }
+
+  class Inscripcion <<agregado>> {
+    {static} + PREFIJO : str
+    {static} + ABIERTA : str
+    {static} + EN_CURSO : str
+    {static} + CERRADA : str
+    {static} + CANCELADA : str
+    {static} + TRANSICIONES : dict
+    - __clave : str
+    - _alumno : Alumno
+    - _fecha : date
+    - _estado : str
+    - _lineas : list[Linea]
+    - _candado : RLock
+    + alertada : bool
+    + clave : str <<property>>
+    + alumno : Alumno <<property>>
+    + fecha : date <<property>>
+    + estado : str <<property>>
+    + lineas : tuple <<property>>
+    + agregar(curso: Curso, dias: int) : Linea
+    # _restaurar_linea(curso: Curso, dias: int) : None
+    + cambiar_estado(nuevo: str) : None
+    + antiguedad(hoy: date) : int
+    + subtotal() : float
+    + descuento() : float
+    + total() : float
+    + __getstate__() : dict
+    + __setstate__(estado: dict) : None
+    + __str__() : str
+  }
+
+  class "Inscripcion.Linea" as Linea <<parte>> {
+    - _contenedora : Inscripcion
+    - _curso : Curso
+    - _dias : int
+    + contenedora : Inscripcion <<property>>
+    + curso : Curso <<property>>
+    + dias : int <<property>>
     + importe() : float
   }
-  class OfertaAcademica {
-    - __cursos : dict[str, Curso]
+
+  class OfertaAcademica <<catalogo>> {
+    - __cursos : dict
     + agregar(*cursos) : int
+    + obtener(clave: str) : Curso
+    + quitar(clave: str) : Curso
+    + todos() : tuple
+    + __len__() : int
     + buscar(**criterios) : list
-    + ordenados(por, descendente) : list
+    + ordenados(por: str, descendente: bool) : list
     + resumen_por_tipo() : dict
   }
 }
+
 package funcional {
-  class Regla {
-    + __call__(curso) : bool
-    + y(o) / o(o) / negar() : Regla
-  }
-}
-package concurrencia {
-  abstract class TareaPeriodica {
-    - _alto : Event
-    + run() / detener()
-    + {abstract} ejecutar()
-  }
-}
-package servicio {
-  class ServicioIdiomas <<fachada>> {
-    {static} PLAZO = 7
-    + __enter__() / __exit__()
-    + revisar() : tuple[int,int]
-    + conteo_por_estado() / ingresos_por_tipo() / top_cursos()
-  }
-  class "ServicioIdiomas.Monitor" as Monitor
-}
-package eventos {
-  abstract class Oyente {
-    + {abstract} notificar(e, d)
+  class Regla <<predicado>> {
+    - _predicado : Callable
+    + nombre : str
+    + __call__(curso: Curso) : bool
+    + y(otra: Regla) : Regla
+    + o(otra: Regla) : Regla
+    + negar() : Regla
+    + __str__() : str
   }
 }
 
+package concurrencia {
+  abstract class TareaPeriodica <<ABC>> {
+    - _periodo : float
+    - _nombre : str
+    - _alto : Event
+    + ejecuciones : int
+    + run() : None
+    + detener(espera: float) : None
+    + {abstract} ejecutar() : None
+  }
+}
+
+package eventos {
+  abstract class Oyente <<ABC>> {
+    + {abstract} notificar(evento: str, detalle: str) : None
+  }
+
+  class OyenteMemoria <<observador>> {
+    + eventos : list
+    + notificar(evento: str, detalle: str) : None
+  }
+
+  class OyenteCola <<observador>> {
+    + cola : Queue
+    + notificar(evento: str, detalle: str) : None
+    + pendientes() : list
+  }
+}
+
+package persistencia {
+  abstract class Repositorio <<ABC>> {
+    # _con : Connection
+    + {abstract} guardar(objeto) : None
+    + {abstract} obtener(clave: str)
+    + {abstract} todos() : list
+    # {abstract} _mapear(fila)
+  }
+
+  class RepositorioCurso <<repositorio>> {
+    + guardar(objeto: Curso) : None
+    + guardar_varios(objetos: list) : None
+    + obtener(clave: str) : Curso
+    + todos() : list
+    # _mapear(fila: Row) : Curso
+  }
+
+  class RepositorioAlumno <<repositorio>> {
+    + guardar(objeto: Alumno) : None
+    + obtener(clave: str) : Alumno
+    + todos() : list
+    # _mapear(fila: Row) : Alumno
+  }
+
+  class RepositorioInscripcion <<repositorio>> {
+    - _repo_cursos : RepositorioCurso
+    - _repo_alumnos : RepositorioAlumno
+    + guardar(objeto: Inscripcion) : None
+    + obtener(clave: str) : Inscripcion
+    + todos() : list
+    # _mapear(fila: Row) : Inscripcion
+  }
+}
+
+package servicio {
+  class ServicioIdiomas <<fachada>> {
+    {static} + PLAZO : int
+    - _ruta_bd : str
+    - _reloj : Callable
+    - _oyentes : list
+    - _candado : Lock
+    - _monitor : Monitor
+    - _con : Connection
+    - _repo_cursos : RepositorioCurso
+    - _repo_alumnos : RepositorioAlumno
+    - _repo_inscripciones : RepositorioInscripcion
+    + catalogo : OfertaAcademica
+    + monitor : Monitor <<property>>
+    + __enter__() : ServicioIdiomas
+    + __exit__(tipo, valor, traza) : None
+    + suscribir(oyente: Oyente) : None
+    - _emitir(evento: str, detalle: str) : None
+    + registrar_curso(curso: Curso) : None
+    + registrar_alumno(alumno: Alumno) : None
+    + alumnos() : list
+    + abrir(clave_alumno: str, fecha) : Inscripcion
+    + agregar_linea(clave_ins: str, clave_curso: str, dias: int) : Inscripcion
+    + cambiar_estado(clave_ins: str, nuevo: str) : Inscripcion
+    + inscripciones(estado) : list
+    - _requerir(clave: str) : Inscripcion
+    + revisar() : tuple
+    + iniciar_monitor(periodo: float) : None
+    + detener_monitor() : None
+    + respaldar(ruta) : int
+    + conteo_por_estado() : dict
+    + ingresos_por_tipo() : dict
+    + top_cursos(n: int) : list
+    + ticket_promedio() : float
+  }
+
+  class "ServicioIdiomas.Monitor" as Monitor <<hilo>> {
+    - _periodo : float
+    + servicio : ServicioIdiomas
+    + ejecutar() : None
+  }
+}
+
+package aplicacion {
+  class Controlador <<controlador>> {
+    - _s : ServicioIdiomas
+    + eventos : OyenteCola
+    + cursos() : list
+    + detalle_inscripcion(clave: str) : list
+    + filtrar_cursos(texto: str, tipo: str, maximo) : list
+    + acciones_inscripcion(clave: str) : tuple
+    + alumnos() : list
+    + inscripciones() : list
+    + alta_curso(...) : str
+    + alta_alumno(...) : str
+    + abrir(clave_alumno: str) : str
+    + agregar(...) : None
+    + cambiar(...) : None
+    + revisar() : tuple
+    + reportes() : dict
+    + pendientes() : list
+  }
+}
+
+package ui {
+  class Ventana <<vista>> {
+    + controlador : Controlador
+    + root : Tk
+    + estado : StringVar
+    + titulo : Label
+    + cursos : VistaCursos
+    + alumnos : VistaAlumnos
+    + inscripciones : VistaInscripciones
+    + reportes : VistaReportes
+    + eventos : VistaEventos
+    + vistas : dict
+    + botones : dict
+    - _tarea : str
+    + refrescar() : None
+    + sondear() : None
+    + cerrar() : None
+    + ejecutar() : None
+  }
+
+  class VistaCursos <<vista>> {
+    + controlador : Controlador
+    + actualizar : Callable
+    + texto : StringVar
+    + tipo_filtro : StringVar
+    + maximo : StringVar
+    + filtros_activos : tuple
+    + tabla : Tabla
+    + dialogo : Toplevel
+    + formulario : Formulario
+    + boton_guardar : Button
+    - _ayuda() : None
+    - _limpiar() : None
+    - _mostrar() : None
+    - _alta() : None
+    - _buscar() : None
+    + refrescar() : None
+    - _cargar(filas: list) : None
+  }
+
+  class VistaAlumnos <<vista>> {
+    + controlador : Controlador
+    + actualizar : Callable
+    + tabla : Tabla
+    + dialogo : Toplevel
+    + formulario : Formulario
+    + boton_guardar : Button
+    - _limpiar() : None
+    - _mostrar() : None
+    - _alta() : None
+    + refrescar() : None
+  }
+
+  class VistaInscripciones <<vista>> {
+    + controlador : Controlador
+    + actualizar : Callable
+    + tabla : Tabla
+    + detalle : Label
+    + apertura : Formulario
+    + linea : Formulario
+    + boton_linea : Button
+    + estado : Formulario
+    + boton_estado : Button
+    + filas : dict
+    - _seleccion() : None
+    - _detalle() : None
+    - _abrir() : None
+    - _tras_abrir() : None
+    - _agregar() : None
+    - _tras_agregar() : None
+    - _cambiar() : None
+    + refrescar() : None
+  }
+
+  class VistaReportes <<vista>> {
+    + controlador : Controlador
+    + contenido : Frame
+    + refrescar() : None
+  }
+
+  class VistaEventos <<vista>> {
+    + controlador : Controlador
+    + actualizar : Callable
+    + lista : Listbox
+    - _revisar() : None
+    + recibir(eventos: list) : None
+  }
+
+  class Tabla <<componente>> {
+    + columnas : tuple
+    + arbol : Treeview
+    + cargar(filas: list) : None
+    + clave() : str
+  }
+
+  class Formulario <<componente>> {
+    + campos : dict
+    + etiquetas : dict
+    + combos : dict
+    + campo(clave: str, etiqueta: str, opciones: tuple) : None
+    + valor(clave: str) : str
+    + boton(texto: str, accion: Callable) : Button
+  }
+
+  class GraficaBarras <<componente>> {
+    + datos : list
+    + unidad : str
+    + canvas : Canvas
+    + dibujar(evento: Event) : None
+  }
+
+  class GraficaAnillo <<componente>> {
+    + datos : list
+    + canvas : Canvas
+    + dibujar(evento: Event) : None
+  }
+}
+
+' --- Herencia ---
 Tarifable <|-- Curso
 Capacidad <|-- Certificable
 Capacidad <|-- ConMaterial
+
+Certificable <|-- Presencial
 Curso <|-- Presencial
+
+ConMaterial <|-- EnLinea
 Curso <|-- EnLinea
+
+Certificable <|-- Intensivo
+ConMaterial <|-- Intensivo
 Curso <|-- Intensivo
+
 Nivel <|-- Basico
 Nivel <|-- Plata
 Nivel <|-- Oro
+
+TareaPeriodica <|-- Monitor
+Oyente <|-- OyenteMemoria
+Oyente <|-- OyenteCola
+
+Repositorio <|-- RepositorioCurso
+Repositorio <|-- RepositorioAlumno
+Repositorio <|-- RepositorioInscripcion
+
+' --- Dominio, reglas y claves ---
+Curso ..> Clave
+Alumno ..> Clave
+Inscripcion ..> Clave
+OfertaAcademica ..> Regla
+
 Alumno --> "1" Nivel
 Inscripcion --> "1" Alumno
+Inscripcion "1" *-- "0..*" Linea
 Linea --> "1" Curso
 OfertaAcademica o-- "0..*" Curso
-Curso ..> Clave
-TareaPeriodica <|-- Monitor
-Monitor --> ServicioIdiomas : servicio
-ServicioIdiomas --> OfertaAcademica
+
+' --- Servicio, persistencia, eventos y concurrencia ---
+ServicioIdiomas +-- Monitor
+Monitor --> "1" ServicioIdiomas : servicio
+ServicioIdiomas --> "1" OfertaAcademica
 ServicioIdiomas --> "0..*" Oyente
-Regla ..> Curso
-note "Faltan: capacidades de cada subtipo,\nrelación transacción–línea y anidamiento\ndel monitor. Complétalos en tu entrega." as N1
+ServicioIdiomas --> "1" RepositorioCurso
+ServicioIdiomas --> "1" RepositorioAlumno
+ServicioIdiomas --> "1" RepositorioInscripcion
+RepositorioInscripcion --> "1" RepositorioCurso
+RepositorioInscripcion --> "1" RepositorioAlumno
+
+' --- Controlador y UI ---
+Controlador --> "1" ServicioIdiomas
+Controlador --> "1" OyenteCola
+
+Ventana --> "1" Controlador
+Ventana *-- VistaCursos
+Ventana *-- VistaAlumnos
+Ventana *-- VistaInscripciones
+Ventana *-- VistaReportes
+Ventana *-- VistaEventos
+
+VistaCursos --> "1" Controlador
+VistaCursos *-- Tabla
+VistaCursos *-- Formulario
+
+VistaAlumnos --> "1" Controlador
+VistaAlumnos *-- Tabla
+VistaAlumnos *-- Formulario
+
+VistaInscripciones --> "1" Controlador
+VistaInscripciones *-- Tabla
+VistaInscripciones *-- "3" Formulario
+
+VistaReportes --> "1" Controlador
+VistaReportes ..> GraficaBarras
+VistaReportes ..> GraficaAnillo
+
+VistaEventos --> "1" Controlador
 @enduml

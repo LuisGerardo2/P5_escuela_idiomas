@@ -1,4 +1,5 @@
 """Componentes reutilizables de presentación, sin reglas del dominio."""
+
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import messagebox, ttk
@@ -31,7 +32,13 @@ class Tabla(ttk.Frame):
         self.arbol.delete(*self.arbol.get_children())
         self.arbol.tag_configure("par", background="#f4f7fb")
         for i, fila in enumerate(filas):
-            self.arbol.insert("", "end", iid=fila["clave"], values=[fila[c] for c in self.columnas], tags=("par",) if i % 2 else ())
+            self.arbol.insert(
+                "",
+                "end",
+                iid=fila["clave"],
+                values=[fila[c] for c in self.columnas],
+                tags=("par",) if i % 2 else (),
+            )
         if seleccion and self.arbol.exists(seleccion[0]):
             self.arbol.selection_set(seleccion[0])
 
@@ -74,8 +81,7 @@ class Formulario(ttk.LabelFrame):
     def boton(self, texto: str, accion: Callable[[], None]) -> ttk.Button:
         """Añade el botón de ejecución."""
         boton = ttk.Button(self, text=texto, command=accion)
-        boton.grid(
-            row=len(self.campos), column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        boton.grid(row=len(self.campos), column=0, columnspan=2, sticky="ew", pady=(10, 0))
         return boton
 
 
@@ -88,4 +94,3 @@ def ejecutar(padre: tk.Misc, accion: Callable[[], str], actualizar: Callable[[],
         messagebox.showerror("No se pudo completar la operación", str(error), parent=padre)
     else:
         messagebox.showinfo("Operación completada", mensaje, parent=padre)
-
