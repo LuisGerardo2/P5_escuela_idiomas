@@ -49,6 +49,12 @@ class Curso(Tarifable):
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
+        if not valor.strip():
+            raise ValueError("El nombre no puede estar vacío")
+
+        if valor != valor.strip():
+            raise ValueError("El nombre no puede iniciar ni terminar con espacios")
+
         if not any(c.isalpha() for c in valor):
             raise ValueError("El nombre debe contener al menos una letra.")
         self._nombre = valor.strip()
