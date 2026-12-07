@@ -159,6 +159,13 @@ class Controlador:
             for t in self._s.inscripciones()
         ]
 
+    def respaldar(self,ruta:str)->int:
+        return  self._s.respaldar(ruta)
+
+    def restaurar(self, ruta: str) -> int:
+        """Solicita al servicio restaurar las inscripciones."""
+        return self._s.restaurar(ruta)
+
     def alta_curso(self, tipo: str, nombre: str, precio: float, valor: int) -> str:
         """Crea un curso del subtipo indicado, solicita su registro
         al servicio y devuelve la clave generada.

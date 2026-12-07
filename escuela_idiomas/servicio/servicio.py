@@ -361,6 +361,16 @@ class ServicioIdiomas:
         with self._candado:
             return respaldo.respaldar(ruta, self._repo_inscripciones.todos())
 
+    def restaurar(self, ruta: str) -> int:
+        """Recupera las inscripciones de un respaldo y las guarda en SQLite."""
+        inscripciones = respaldo.restaurar(ruta)
+
+        with self._candado:
+            for inscripcion in inscripciones:
+                self._repo_inscripciones.guardar(inscripcion)
+
+        return len(inscripciones)
+
     # ---------------------------------------------------------------- reportes
     def conteo_por_estado(self) -> dict[str, int]:
         """Número de inscripciones por estado (los 4 estados siempre presentes).
