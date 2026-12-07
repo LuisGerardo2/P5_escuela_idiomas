@@ -204,16 +204,26 @@ class Ventana:
         self.estado.set("Respaldo generado correctamente")
 
     def restaurar(self) -> None:
+        ruta = "respaldo.pkl"
 
-        ruta="respaldo.pkl"
-        cantidad = self.controlador.restaurar(ruta)
+        try:
+            cantidad = self.controlador.restaurar(ruta)
+        except (FileNotFoundError, TypeError) as e:
+            messagebox.showerror(
+                "Error de restauración",
+                str(e),
+                parent=self.root,
+            )
+            self.estado.set("Error al restaurar el respaldo")
+            return
+
         messagebox.showinfo(
-            "Respaldo generado",
+            "Respaldo restaurado",
             f"Se restauraron {cantidad} inscripciones correctamente.",
             parent=self.root,
         )
 
-        self.estado.set("Respaldo generado correctamente")
+        self.estado.set("Respaldo restaurado correctamente")
 
 
     def sondear(self) -> None:

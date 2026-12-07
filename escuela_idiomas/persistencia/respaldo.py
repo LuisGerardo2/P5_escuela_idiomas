@@ -34,9 +34,14 @@ def restaurar(ruta: str | Path) -> list[Inscripcion]:
     corresponda a una lista de inscripciones.
 
     Raises:
+        FileNotFoundError: si el archivo de respaldo no existe.
         TypeError: si el contenido no es una lista de Inscripcion.
     """
-    # TODO E14: implementar `restaurar`
+    # HECHO TODO E14: implementar `restaurar`
+
+    # Comprueba que el archivo de respaldo exista.
+    if not Path(ruta).exists():
+        raise FileNotFoundError("El archivo de respaldo no existe")
 
     # Abre el archivo en modo de lectura binaria y recupera los objetos.
     with Path(ruta).open("rb") as f:

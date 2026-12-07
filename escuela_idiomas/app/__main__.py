@@ -18,7 +18,7 @@ def main() -> None:
     # la apertura y el cierre de la conexión con la base de datos.
     with ServicioIdiomas(ruta) as servicio:
         # Carga los datos de demostración mediante el servicio.
-        #poblar_demo(servicio)
+        poblar_demo(servicio)
 
         # Inicializa el controlador para consultar los datos
         # sin acceder directamente a los repositorios.
