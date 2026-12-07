@@ -238,8 +238,8 @@ class EnLinea(ConMaterial, Curso):
     @sesiones.setter
     def sesiones(self, valor: int) -> None:
         # HECHO TODO E05: implementar `EnLinea.sesiones`
-        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and 4 <= valor <= 48:
-            self._sesiones = valor
+        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and 4 <= int(valor) <= 48:
+            self._sesiones = int(valor)
         else:
             raise ValueError("Las sesiones deben ser un número entero entre 4 y 48.")
 
@@ -276,7 +276,7 @@ class Intensivo(Certificable, ConMaterial, Curso):
     def nivel_mcer(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Intensivo.nivel_mcer`
         if Curso._es_convertible(valor, int) and float(valor) == int(valor) and  1 <= valor <= 6:
-            self._nivel_mcer = valor
+            self._nivel_mcer =int(valor)
         else:
             raise ValueError("El nivel debe ser un número entero entre 1 y 6.")
 
