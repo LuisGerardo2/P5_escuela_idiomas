@@ -23,43 +23,44 @@ class Inscripcion:
     EN_CURSO: ClassVar[str] = "EN_CURSO"
     CERRADA: ClassVar[str] = "CERRADA"
     CANCELADA: ClassVar[str] = "CANCELADA"
-    #HECHO TODO E07: traducir el diagrama de estados (§6) a una tabla de transiciones
+    # HECHO TODO E07: traducir el diagrama de estados (§6) a una tabla de transiciones
     TRANSICIONES: ClassVar[dict[str, tuple[str, ...]]] = {
-        ABIERTA: (EN_CURSO, CANCELADA), EN_CURSO: (CERRADA, CANCELADA),
-        CERRADA: (), CANCELADA: (),
+        ABIERTA: (EN_CURSO, CANCELADA),
+        EN_CURSO: (CERRADA, CANCELADA),
+        CERRADA: (),
+        CANCELADA: (),
     }
 
     class Linea:
         """Parte de la composición: sólo existe dentro de su transacción."""
 
         def __init__(self, contenedora: "Inscripcion", curso: Curso, dias: int) -> None:
-            #HECHO TODO E07: implementar `Inscripcion.Linea.__init__`
-            if type(dias) is not int or dias < 1:
-                raise ValueError("Los días deben ser enteros positivos")
-            self._contenedora=contenedora
-            self._curso=curso
-            self._dias=dias
-
+            # HECHO TODO E07: implementar `Inscripcion.Linea.__init__`
+            if  not Curso._es_convertible(dias, int) or float(dias) != int(dias) or not 1 <= int(dias) <= 7:
+                raise ValueError("Los días deben ser enteros entre 1 y 7.")
+            self._contenedora = contenedora
+            self._curso = curso
+            self._dias = dias
 
         @property
         def contenedora(self) -> "Inscripcion":
             """Referencia explícita al todo."""
-            #HECHO TODO E07: implementar `Inscripcion.Linea.contenedora`
+            # HECHO TODO E07: implementar `Inscripcion.Linea.contenedora`
             return self._contenedora
 
         @property
         def curso(self) -> Curso:
-            #HECHO TODO E07: implementar `Inscripcion.Linea.curso`
+            # HECHO TODO E07: implementar `Inscripcion.Linea.curso`
             return self._curso
 
         @property
         def dias(self) -> int:
-            #HECHO TODO E07: implementar `Inscripcion.Linea.dias`
+            # HECHO TODO E07: implementar `Inscripcion.Linea.dias`
             return self._dias
 
         def importe(self) -> float:
             """Importe de la línea = cotización polimórfica del curso."""
-            #HECHO TODO E08: implementar `Inscripcion.Linea.importe`
+            # HECHO TODO E08: implementar `Inscripcion.Linea.importe`
             return self.curso.cotizar(self.dias)
 
     def __init__(
@@ -70,7 +71,7 @@ class Inscripcion:
         estado: str = "ABIERTA",
         alertada: bool = False,
     ) -> None:
-        #HECHO TODO E07: implementar `Inscripcion.__init__`
+        # HECHO TODO E07: implementar `Inscripcion.__init__`
         self._alumno = alumno
         self._fecha = fecha
         self.__clave = clave if clave is not None else Clave.siguiente(self.PREFIJO)
@@ -82,45 +83,48 @@ class Inscripcion:
 
     @property
     def clave(self) -> str:
-        #HECHO TODO E07: implementar `Inscripcion.clave`
+        # HECHO TODO E07: implementar `Inscripcion.clave`
         return self.__clave
 
     @property
     def alumno(self) -> Alumno:
-        #HECHO TODO E07: implementar `Inscripcion.alumno`
+        # HECHO TODO E07: implementar `Inscripcion.alumno`
         return self._alumno
 
     @property
     def fecha(self) -> date:
-        #HECHO TODO E07: implementar `Inscripcion.fecha`
+        # HECHO TODO E07: implementar `Inscripcion.fecha`
         return self._fecha
 
     @property
     def estado(self) -> str:
-        #HECHO TODO E07: implementar `Inscripcion.estado`
+        # HECHO TODO E07: implementar `Inscripcion.estado`
         return self._estado
 
     @property
     def lineas(self) -> tuple["Inscripcion.Linea", ...]:
         """Vista inmutable de las líneas."""
-        #HECHO TODO E07: implementar `Inscripcion.lineas`
+        # HECHO TODO E07: implementar `Inscripcion.lineas`
         with self._candado:
             return tuple(self._lineas)
 
     def agregar(self, curso: Curso, dias: int) -> "Inscripcion.Linea":
         """Crea y posee una línea; sólo en estado ABIERTA. Sección crítica."""
-        #HECHO TODO E07: implementar `Inscripcion.agregar`
+        # HECHO TODO E07: implementar `Inscripcion.agregar`
         with self._candado:
             if self.estado != self.ABIERTA:
                 raise ValueError("Inscripción no abierta")
+
+            if any(linea.curso.clave == curso.clave for linea in self._lineas):
+                raise ValueError("El curso ya está registrado en esta inscripción.")
+
             linea = self.Linea(self, curso, dias)
             self._lineas.append(linea)
             return linea
 
-
     def _restaurar_linea(self, curso: Curso, dias: int) -> None:
         """Uso exclusivo de persistencia: agrega sin validar el estado."""
-        #HECHO TODO E07: implementar `Inscripcion._restaurar_linea`
+        # HECHO TODO E07: implementar `Inscripcion._restaurar_linea`
         with self._candado:
             self._lineas.append(self.Linea(self, curso, dias))
 
@@ -130,7 +134,7 @@ class Inscripcion:
         Raises:
             ValueError: transición no permitida o EN_CURSO sin líneas.
         """
-        #HECHO TODO E07: implementar `Inscripcion.cambiar_estado`
+        # HECHO TODO E07: implementar `Inscripcion.cambiar_estado`
         with self._candado:
             if nuevo not in self.TRANSICIONES[self.estado] or (nuevo == self.EN_CURSO and not self._lineas):
                 raise ValueError("Transición inválida")
@@ -138,41 +142,37 @@ class Inscripcion:
 
     def antiguedad(self, hoy: date) -> int:
         """Días transcurridos desde la apertura."""
-        #HECHO TODO E07: implementar `Inscripcion.antiguedad`
+        # HECHO TODO E07: implementar `Inscripcion.antiguedad`
         return (hoy - self.fecha).days
 
     def subtotal(self) -> float:
         """Suma de importes de las líneas."""
-        #HECHO TODO E08: implementar `Inscripcion.subtotal`
+        # HECHO TODO E08: implementar `Inscripcion.subtotal`
         return Tarifable.redondear(sum(linea.importe() for linea in self.lineas))
 
     def descuento(self) -> float:
         """Monto de descuento según el nivel del alumno."""
-        #HECHO TODO E08: implementar `Inscripcion.descuento`
+        # HECHO TODO E08: implementar `Inscripcion.descuento`
         return Tarifable.redondear(self.subtotal() * self.alumno.descuento())
 
     def total(self) -> float:
         """Total = subtotal - descuento."""
-        #HECHO TODO E08: implementar `Inscripcion.total`
+        # HECHO TODO E08: implementar `Inscripcion.total`
         with self._candado:
             return Tarifable.redondear(self.subtotal() - self.descuento())
 
     def __getstate__(self) -> dict[str, object]:
         """Excluye el candado (no serializable), equivalente a ``transient``."""
-        #HECHO TODO E14: implementar `Inscripcion.__getstate__`
+        # HECHO TODO E14: implementar `Inscripcion.__getstate__`
         with self._candado:
             return {k: v for k, v in self.__dict__.items() if k != "_candado"}
 
     def __setstate__(self, estado: dict[str, object]) -> None:
         """Restaura atributos y crea un candado nuevo."""
-        #HECHO TODO E14: implementar `Inscripcion.__setstate__`
+        # HECHO TODO E14: implementar `Inscripcion.__setstate__`
         self.__dict__.update(estado)
         self._candado = threading.RLock()
 
-
     def __str__(self) -> str:
-        #HECHO TODO E07: implementar `Inscripcion.__str__`
+        # HECHO TODO E07: implementar `Inscripcion.__str__`
         return f"{self.clave} {self.estado} {self.total():.2f}"
-
-
-

@@ -19,8 +19,7 @@ class Curso(Tarifable):
     PREFIJO: ClassVar[str] = ""
     ESCALA: ClassVar[int]
 
-    def __init__(self, nombre: str, precio_base: float,
-                 clave: str | None = None) -> None:
+    def __init__(self, nombre: str, precio_base: float, clave: str | None = None) -> None:
 
         if clave is None:
             self.__clave = Clave.siguiente(self.PREFIJO)
@@ -50,16 +49,9 @@ class Curso(Tarifable):
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
-        # HECHO TODO E04: implementar `Curso.nombre`
-        valor = valor.strip()
-
         if not any(c.isalpha() for c in valor):
-            raise ValueError("El nombre debe contener letras")
-
-        if not valor.isprintable():
-            raise ValueError("El nombre contiene caracteres inválidos")
-
-        self._nombre = valor
+            raise ValueError("El nombre debe contener al menos una letra.")
+        self._nombre = valor.strip()
 
     @property
     def precio_base(self) -> float:
@@ -70,9 +62,10 @@ class Curso(Tarifable):
     @precio_base.setter
     def precio_base(self, valor: float) -> None:
         # HECHO TODO E04: implementar `Curso.precio_base`
-        if not valor > 0:
+
+        if not Curso._es_convertible(valor, float) or not float(valor) > 0:
             raise ValueError("Precio inválido")
-        self._precio_base = valor
+        self._precio_base = float(valor)
 
     @property
     def tipo(self) -> str:
@@ -101,20 +94,15 @@ class Curso(Tarifable):
     def _calcular(self, dias: int) -> float:
         """Tarifa del subtipo por ``dias`` (fórmula: §6 del DOCX, por deducir)."""
         # HECHO TODO E04: implementar `Curso._calcular`
-        return Tarifable.redondear(
-            self.precio_base * dias * self.factor() * (1 + self.recargo())
-        )
+        return Tarifable.redondear(self.precio_base * dias * self.factor() * (1 + self.recargo()))
 
     def copiar(self) -> "Curso":
         """Crea un objeto equivalente con clave NUEVA (identidad distinta)."""
         # HECHO TODO E05: implementar `Curso.copiar`
-        return self.crear(
-            self.tipo, self.nombre, self.precio_base, self.valor_atributo()
-        )
+        return self.crear(self.tipo, self.nombre, self.precio_base, self.valor_atributo())
 
     @staticmethod
-    def crear(prefijo: str, nombre: str, precio_base: float,
-              valor: int, clave: str | None = None) -> "Curso":
+    def crear(prefijo: str, nombre: str, precio_base: float, valor: int, clave: str | None = None) -> "Curso":
         """Fábrica polimórfica: reconstruye el subtipo correcto según el prefijo.
 
         Raises:
@@ -133,6 +121,14 @@ class Curso(Tarifable):
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} (${self.precio_base:.2f}/día)"
+
+    @staticmethod
+    def _es_convertible(valor: str | int | float, tipo: type[int] | type[float]) -> bool:
+        try:
+            tipo(valor)
+            return True
+        except (ValueError, TypeError, OverflowError):
+            return False
 
 
 class Capacidad:
@@ -185,8 +181,7 @@ class Presencial(Certificable, Curso):
     ESCALA: ClassVar[int] = 20
     # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
-    def __init__(self, nombre: str, precio_base: float,
-                 horas_semana: int, clave: str | None = None) -> None:
+    def __init__(self, nombre: str, precio_base: float, horas_semana: int, clave: str | None = None) -> None:
         # HECHO TODO E05: implementar `Presencial.__init__`
         super().__init__(nombre, precio_base, clave)
         self.horas_semana = horas_semana
@@ -200,10 +195,10 @@ class Presencial(Certificable, Curso):
     @horas_semana.setter
     def horas_semana(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Presencial.horas_semana`
-        if 2 <= valor <= 20:
+        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and  2 <= int(valor) <= 20:
             self._horas_semana = valor
         else:
-            raise ValueError("Las horas deben estar entre 2 y 20.")
+            raise ValueError("Las horas deben ser un número entero entre 2 y 20.")
 
     # HECHO TODO E05: implementar `Presencial.factor`
     # Factor propio del subtipo; depende de `horas_semana` y de `ESCALA`.
@@ -216,14 +211,14 @@ class Presencial(Certificable, Curso):
 
 class EnLinea(ConMaterial, Curso):
     """Curso en línea. Atributo ``sesiones`` (sesiones) entre 4 y 48."""
+
     # HECHO TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     PREFIJO: ClassVar[str] = "LIN"
     ESCALA: ClassVar[int] = 48
     # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
-    def __init__(self, nombre: str, precio_base: float,
-                 sesiones: int, clave: str | None = None) -> None:
+    def __init__(self, nombre: str, precio_base: float, sesiones: int, clave: str | None = None) -> None:
         # HECHO TODO E05: implementar `EnLinea.__init__`
         super().__init__(nombre, precio_base, clave)
         self.sesiones = sesiones
@@ -237,10 +232,10 @@ class EnLinea(ConMaterial, Curso):
     @sesiones.setter
     def sesiones(self, valor: int) -> None:
         # HECHO TODO E05: implementar `EnLinea.sesiones`
-        if 4 <= valor <= 48:
+        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and 4 <= valor <= 48:
             self._sesiones = valor
         else:
-            raise ValueError("Las sesiones deben estar entre 4 y 48.")
+            raise ValueError("Las sesiones deben ser un número entero entre 4 y 48.")
 
     # HECHO TODO E05: implementar `EnLinea.factor`
     # Factor propio del subtipo; depende de `sesiones` y de `ESCALA`.
@@ -260,8 +255,7 @@ class Intensivo(Certificable, ConMaterial, Curso):
     ESCALA: ClassVar[int] = 6
     # HECHO TODO E05: valor por deducir de los ejemplos (§6)
 
-    def __init__(self, nombre: str, precio_base: float,
-                 nivel_mcer: int, clave: str | None = None) -> None:
+    def __init__(self, nombre: str, precio_base: float, nivel_mcer: int, clave: str | None = None) -> None:
         # HECHO TODO E05: implementar `Intensivo.__init__`
         super().__init__(nombre, precio_base, clave)
         self.nivel_mcer = nivel_mcer
@@ -275,10 +269,10 @@ class Intensivo(Certificable, ConMaterial, Curso):
     @nivel_mcer.setter
     def nivel_mcer(self, valor: int) -> None:
         # HECHO TODO E05: implementar `Intensivo.nivel_mcer`
-        if 1 <= valor <= 6:
+        if Curso._es_convertible(valor, int) and float(valor) == int(valor) and  1 <= valor <= 6:
             self._nivel_mcer = valor
         else:
-            raise ValueError("El nivel debe estar entre 1 y 6.")
+            raise ValueError("El nivel debe ser un número entero entre 1 y 6.")
 
     # HECHO TODO E05: implementar `Intensivo.factor`
     # Factor propio del subtipo; depende de `nivel_mcer` y de `ESCALA`.

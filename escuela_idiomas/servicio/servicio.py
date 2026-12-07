@@ -36,21 +36,19 @@ class ServicioIdiomas:
         """Hilo vigilante: clase anidada con referencia explícita a su servicio."""
 
         def __init__(self, servicio: "ServicioIdiomas", periodo: float) -> None:
-            #HECHO TODO E12: implementar `ServicioIdiomas.Monitor.__init__`
-            super().__init__(periodo,"Monitor")
-            self.servicio=servicio
-            self._periodo=periodo
-
+            # HECHO TODO E12: implementar `ServicioIdiomas.Monitor.__init__`
+            super().__init__(periodo, "Monitor")
+            self.servicio = servicio
+            self._periodo = periodo
 
         def ejecutar(self) -> None:
-            #HECHO TODO E12: implementar `ServicioIdiomas.Monitor.ejecutar`
+            # HECHO TODO E12: implementar `ServicioIdiomas.Monitor.ejecutar`
             self.servicio.revisar()
-
 
     def __init__(
         self,
         ruta_bd: str = ":memory:",
-        reloj: Callable[[], date] = date.today,
+        reloj: Callable[[], date] =date.today,
     ) -> None:
         """``reloj`` inyectable para pruebas deterministas."""
         self._ruta_bd = ruta_bd
@@ -68,11 +66,7 @@ class ServicioIdiomas:
         self._repo_cursos = RepositorioCurso(self._con)
         self._repo_alumnos = RepositorioAlumno(self._con)
 
-        self._repo_inscripciones = RepositorioInscripcion(
-            self._con,
-            self._repo_cursos,
-            self._repo_alumnos
-        )
+        self._repo_inscripciones = RepositorioInscripcion(self._con, self._repo_cursos, self._repo_alumnos)
 
         for curso in self._repo_cursos.todos():
             self.catalogo.agregar(curso)
@@ -85,7 +79,7 @@ class ServicioIdiomas:
         valor: BaseException | None,
         traza: TracebackType | None,
     ) -> None:
-        #HECHO TODO E15: implementar `ServicioIdiomas.__exit__`
+        # HECHO TODO E15: implementar `ServicioIdiomas.__exit__`
         try:
             self.detener_monitor()
         finally:
@@ -93,7 +87,7 @@ class ServicioIdiomas:
 
     # ---------------------------------------------------------------- eventos
     def suscribir(self, oyente: Oyente) -> None:
-        #HEHCO TODO E15: implementar `ServicioIdiomas.suscribir`
+        # HEHCO TODO E15: implementar `ServicioIdiomas.suscribir`
         with self._candado:
             self._oyentes.append(oyente)
 
@@ -115,7 +109,7 @@ class ServicioIdiomas:
         self._emitir("ALTA", curso.clave)
 
     def registrar_alumno(self, alumno: Alumno) -> None:
-        #HECHO TODO E15: implementar `ServicioIdiomas.registrar_alumno`
+        # HECHO TODO E15: implementar `ServicioIdiomas.registrar_alumno`
         with self._candado:
             if self._repo_alumnos.obtener(alumno.clave) is not None:
                 raise ValueError("Clave repetida")
@@ -125,12 +119,12 @@ class ServicioIdiomas:
         self._emitir("ALTA", alumno.clave)
 
     def alumnos(self) -> list[Alumno]:
-        #HECHO TODO E15: implementar `ServicioIdiomas.alumnos`
+        # HECHO TODO E15: implementar `ServicioIdiomas.alumnos`
         return self._repo_alumnos.todos()
 
     def abrir(self, clave_alumno: str) -> Inscripcion:
         """Abre una inscripcion con la fecha del reloj inyectado."""
-        #HECHO TODO E15: implementar `ServicioIdiomas.abrir`
+        # HECHO TODO E15: implementar `ServicioIdiomas.abrir`
         alumno = self._repo_alumnos.obtener(clave_alumno)
 
         if alumno is None:
@@ -145,7 +139,7 @@ class ServicioIdiomas:
         return inscripcion
 
     def agregar_linea(self, clave_inscripcion: str, clave_curso: str, dias: int) -> Inscripcion:
-        #HECHO TODO E15: implementar `ServicioIdiomas.agregar_linea`
+        # HECHO TODO E15: implementar `ServicioIdiomas.agregar_linea`
         with self._candado:
             inscripcion = self._requerir(clave_inscripcion)
 
@@ -200,7 +194,7 @@ class ServicioIdiomas:
         2. EN_CURSO con antigüedad > PLAZO y sin alerta previa → alerta ÚNICA
            (el indicador ``alertada`` se persiste).
         """
-        #HECHO TODO E12: implementar `ServicioIdiomas.revisar`
+        # HECHO TODO E12: implementar `ServicioIdiomas.revisar`
         canceladas = alertas = 0
         with self._candado:
             for t in self._repo_inscripciones.todos():
@@ -224,7 +218,7 @@ class ServicioIdiomas:
             self._monitor.start()
 
     def detener_monitor(self) -> None:
-        #HECHO TODO E12: implementar `ServicioIdiomas.detener_monitor`
+        # HECHO TODO E12: implementar `ServicioIdiomas.detener_monitor`
         if self._monitor is not None:
             self._monitor.detener()
             if self._monitor.is_alive():
@@ -236,16 +230,14 @@ class ServicioIdiomas:
 
     # ---------------------------------------------------------------- respaldo
     def respaldar(self, ruta: str | Path) -> int:
-        #HECHO TODO E14: implementar `ServicioIdiomas.respaldar`
+        # HECHO TODO E14: implementar `ServicioIdiomas.respaldar`
         with self._candado:
             return respaldo.respaldar(ruta, list(self._repo_inscripciones.todos()))
-
-
 
     # ---------------------------------------------------------------- reportes
     def conteo_por_estado(self) -> dict[str, int]:
         """Número de inscripciones por estado (los 4 estados siempre presentes)."""
-        #HECHO TODO E16: implementar `ServicioIdiomas.conteo_por_estado`
+        # HECHO TODO E16: implementar `ServicioIdiomas.conteo_por_estado`
         conteo = dict.fromkeys(Inscripcion.TRANSICIONES, 0)
 
         for inscripcion in self.inscripciones():
@@ -255,27 +247,22 @@ class ServicioIdiomas:
 
     def ingresos_por_tipo(self) -> dict[str, float]:
         """Suma de importes de inscripciones CERRADAS agrupada por tipo de curso."""
-        #HECHO TODO E16: implementar `ServicioIdiomas.ingresos_por_tipo`
+        # HECHO TODO E16: implementar `ServicioIdiomas.ingresos_por_tipo`
         ingresos: dict[str, float] = {}
 
         for inscripcion in self.inscripciones(Inscripcion.CERRADA):
             for linea in inscripcion.lineas:
                 tipo = linea.curso.tipo
 
-                importe = linea.importe() * (
-                        1 - inscripcion.alumno.descuento()
-                )
+                importe = linea.importe() * (1 - inscripcion.alumno.descuento())
 
                 ingresos[tipo] = ingresos.get(tipo, 0.0) + importe
 
-        return {
-            tipo: round(valor, 2)
-            for tipo, valor in ingresos.items()
-        }
+        return {tipo: round(valor, 2) for tipo, valor in ingresos.items()}
 
     def top_cursos(self, n: int = 3) -> list[tuple[str, int]]:
         """Los ``n`` cursos más usados (clave, días acumulados), descendente."""
-        #HECHO TODO E16: implementar `ServicioIdiomas.top_cursos`
+        # HECHO TODO E16: implementar `ServicioIdiomas.top_cursos`
         conteo: dict[str, int] = {}
 
         for inscripcion in self.inscripciones():
@@ -283,15 +270,11 @@ class ServicioIdiomas:
                 clave = linea.curso.clave
                 conteo[clave] = conteo.get(clave, 0) + linea.dias
 
-        return sorted(
-            conteo.items(),
-            key=lambda t: t[1],
-            reverse=True
-        )[:n]
+        return sorted(conteo.items(), key=lambda t: t[1], reverse=True)[:n]
 
     def ticket_promedio(self) -> float:
         """Promedio del total de las inscripciones CERRADAS (0.0 si no hay)."""
-        #HECHO TODO E16: implementar `ServicioIdiomas.ticket_promedio`
+        # HECHO TODO E16: implementar `ServicioIdiomas.ticket_promedio`
         inscripciones = self.inscripciones(Inscripcion.CERRADA)
 
         if not inscripciones:

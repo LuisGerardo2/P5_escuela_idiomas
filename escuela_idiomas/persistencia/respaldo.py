@@ -13,11 +13,10 @@ from ..modelo.transaccion import Inscripcion
 
 def respaldar(ruta: str | Path, inscripciones: list[Inscripcion]) -> int:
     """Serializa la lista completa; devuelve cuántas se guardaron."""
-    #HECHO TODO E14: implementar `respaldar`
+    # HECHO TODO E14: implementar `respaldar`
     with Path(ruta).open("wb") as f:
         pickle.dump(inscripciones, f)
     return len(inscripciones)
-
 
 
 def restaurar(ruta: str | Path) -> list[Inscripcion]:

@@ -32,18 +32,17 @@ class Clave:
         if re.fullmatch(r"[A-Z]{3}", prefijo) is None:
             raise ValueError("El prefijo debe contener exactamente 3 letras mayúsculas")
         with cls._candado:
-            numero=cls._contadores.get(prefijo,0)+1
+            numero = cls._contadores.get(prefijo, 0) + 1
             if numero > 9999:
                 raise ValueError("Se agotaron las claves para este prefijo")
 
-            cls._contadores[prefijo]=numero
+            cls._contadores[prefijo] = numero
             return f"{prefijo}-{numero:04d}"
-
 
     @classmethod
     def registrar(cls, clave: str) -> None:
         """Informa una clave existente (p. ej. leída de SQLite) para no repetirla."""
-        #HECHO TODO E03: implementar `Clave.registrar`
+        # HECHO TODO E03: implementar `Clave.registrar`
         if not cls.es_valida(clave):
             raise ValueError("La clave no tiene un formato válido")
 

@@ -13,9 +13,8 @@ class OfertaAcademica:
 
     def __init__(self, *cursos: Curso) -> None:
         # HECHO TODO E09: implementar `OfertaAcademica.__init__
-        self.__cursos:dict[str,Curso]={}
+        self.__cursos: dict[str, Curso] = {}
         self.agregar(*cursos)
-
 
     def agregar(self, *cursos: Curso) -> int:
         """Agrega uno o varios; rechaza claves repetidas. Devuelve cuántos agregó."""
@@ -31,7 +30,6 @@ class OfertaAcademica:
 
         return contador
 
-
     def obtener(self, clave: str) -> Curso:
         """Raises: KeyError si no existe."""
         # HECHO TODO E09: implementar `OfertaAcademica.obtener`
@@ -46,7 +44,7 @@ class OfertaAcademica:
 
     def todos(self) -> tuple[Curso, ...]:
         """Vista inmutable en orden de inserción."""
-        #HECHO TODO E09: implementar `OfertaAcademica.todos`
+        # HECHO TODO E09: implementar `OfertaAcademica.todos`
         return tuple(self.__cursos.values())
 
     def __len__(self) -> int:
@@ -72,7 +70,6 @@ class OfertaAcademica:
         resultado: list[Curso] = []
 
         for curso in cursos:
-
             if isinstance(tipo, str) and curso.tipo != tipo:
                 continue
 
@@ -85,8 +82,6 @@ class OfertaAcademica:
             resultado.append(curso)
 
         return resultado
-
-
 
     def ordenados(self, por: str = "nombre", descendente: bool = False) -> list[Curso]:
         """Ordena por ``"nombre"``, ``"precio"`` o ``"clave"`` usando ``key=lambda``."""
@@ -115,13 +110,10 @@ class OfertaAcademica:
             def sumar(self, tipo: str) -> None:
                 self.cuentas[tipo] = self.cuentas.get(tipo, 0) + 1
 
-
         # HECHO TODO E10: implementar `OfertaAcademica.resumen_por_tipo`
-        acumulador=Acumulador()
+        acumulador = Acumulador()
 
         for curso in self.__cursos.values():
             acumulador.sumar(curso.tipo)
 
         return acumulador.cuentas
-
-

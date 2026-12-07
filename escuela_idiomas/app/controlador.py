@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from ..eventos.oyentes import OyenteCola
 from ..modelo.actor import Alumno, Nivel
 from ..modelo.elemento import Curso
+from ..modelo.transaccion import Inscripcion
 from ..servicio.servicio import ServicioIdiomas
 
 Fila = dict[str, str]
@@ -40,6 +41,48 @@ class Controlador:
             }
             for e in self._s.catalogo.ordenados("clave")
         ]
+
+    def detalle_inscripcion(self, clave: str) -> list[Fila]:
+        t = next((t for t in self._s.inscripciones() if t.clave == clave), None)
+        if t is None:
+            raise ValueError("Inscripción inexistente")
+        return [
+            {
+                "clave": str(i),
+                "nombre": linea.curso.nombre,
+                "tipo": linea.curso.tipo,
+                "atributo": str(linea.curso.valor_atributo()),
+                "dias": str(linea.dias),
+                "importe": f"{linea.importe():.2f}",
+            }
+            for i, linea in enumerate(t.lineas, 1)
+        ]
+
+    def filtrar_cursos(self, texto: str, tipo: str, maximo: float | None) -> list[Fila]:
+        criterios: dict[str, object] = {"texto": texto}
+        if tipo != "Todos":
+            criterios["tipo"] = tipo
+        if maximo is not None:
+            criterios["precio_max"] = maximo
+        cursos = sorted(self._s.catalogo.buscar(**criterios), key=lambda e: e.clave)
+        return [
+            {
+                "clave": e.clave,
+                "tipo": e.tipo,
+                "nombre": e.nombre,
+                "precio": f"{e.precio_base:.2f}",
+                "atributo": str(e.valor_atributo()),
+            }
+            for e in cursos
+        ]
+
+    def acciones_inscripcion(self, clave: str) -> tuple[tuple[str, ...], bool]:
+        if not clave:
+            return (), False
+        t = next((t for t in self._s.inscripciones() if t.clave == clave), None)
+        if t is None:
+            return (), False
+        return Inscripcion.TRANSICIONES[t.estado], t.estado == Inscripcion.ABIERTA
 
     def alumnos(self) -> list[Fila]:
         return [

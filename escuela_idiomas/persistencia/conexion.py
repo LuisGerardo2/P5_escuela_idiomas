@@ -48,7 +48,7 @@ DDL = DDL = """
 
 def abrir(ruta: str) -> sqlite3.Connection:
     """Abre la base, activa llaves foráneas, configura ``row_factory`` y crea el esquema."""
-    #HECHO TODO E13: implementar `abrir`
+    # HECHO TODO E13: implementar `abrir`
 
     con = sqlite3.connect(ruta, check_same_thread=False)
     con.row_factory = sqlite3.Row
@@ -60,8 +60,6 @@ def abrir(ruta: str) -> sqlite3.Connection:
 @contextmanager
 def transaccion(con: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     """Unidad de trabajo: ``commit`` al salir bien, ``rollback`` ante excepción."""
-    #HECHO TODO E13: implementar `transaccion`
+    # HECHO TODO E13: implementar `transaccion`
     with con:
-            yield con
-
-
+        yield con

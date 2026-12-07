@@ -5,6 +5,7 @@ Referencias: construccion08.py (Singleton con ``__new__``), jerarquia07.py
 @classmethod), persona04.py (privado + propiedad de solo lectura).
 """
 
+import re
 from abc import ABC, abstractmethod
 from typing import ClassVar
 
@@ -31,7 +32,7 @@ class Nivel(ABC):
     @staticmethod
     def desde_nombre(nombre: str) -> "Nivel":
         """Fábrica: ``"BASICO"``, ``"PLATA"`` u ``"ORO"`` → instancia única."""
-        #HECHO TODO E06: implementar `Nivel.desde_nombre`
+        # HECHO TODO E06: implementar `Nivel.desde_nombre`
         match nombre.strip().upper():
             case "BASICO":
                 return Basico()
@@ -53,7 +54,7 @@ class Basico(Nivel):
     _instancia = None
 
     def descuento(self) -> float:
-        #HECHO TODO E06: implementar `Basico.descuento`
+        # HECHO TODO E06: implementar `Basico.descuento`
         return 0.0
 
 
@@ -98,7 +99,7 @@ class Alumno:
     @classmethod
     def desde_texto(cls, texto: str) -> "Alumno":
         """Constructor alternativo: ``"Nombre;correo;NIVEL"``."""
-        #HECHO TODO E06: implementar `Alumno.desde_texto`
+        # HECHO TODO E06: implementar `Alumno.desde_texto`
         partes = texto.split(";")
         if len(partes) != 3:
             raise ValueError("Formato inválido")
@@ -106,12 +107,12 @@ class Alumno:
 
     @property
     def clave(self) -> str:
-        #HECHO TODO E06: implementar `Alumno.clave`
+        # HECHO TODO E06: implementar `Alumno.clave`
         return self.__clave
 
     @property
     def nombre(self) -> str:
-        #HECHO TODO E06: implementar `Alumno.nombre`
+        # HECHO TODO E06: implementar `Alumno.nombre`
         return self._nombre
 
     @nombre.setter
@@ -130,19 +131,22 @@ class Alumno:
 
     @property
     def correo(self) -> str:
-        #HECHO TODO E06: implementar `Alumno.correo`
+        # HECHO TODO E06: implementar `Alumno.correo`
         return self._correo
 
     @correo.setter
     def correo(self, valor: str) -> None:
-        if "@" not in valor:
-            raise ValueError("El correo debe contener una @")
+        # HECHO TODO E06: implementar `Alumno.correo`
+        valor = valor.strip()
+
+        if not re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", valor):
+            raise ValueError("Correo electrónico inválido")
 
         self._correo = valor
 
     @property
     def nivel(self) -> Nivel:
-        #HECHO TODO E06: implementar `Alumno.nivel`
+        # HECHO TODO E06: implementar `Alumno.nivel`
         return self._nivel
 
     @nivel.setter
@@ -155,11 +159,8 @@ class Alumno:
 
     def descuento(self) -> float:
         """Delegación en el nivel (polimorfismo)."""
-        #HECHO TODO E06: implementar `Alumno.descuento`
+        # HECHO TODO E06: implementar `Alumno.descuento`
         return self._nivel.descuento()
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} [{self.nivel}]"
-
-
-

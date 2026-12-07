@@ -1,3 +1,1 @@
 """Paquete app."""
-
-

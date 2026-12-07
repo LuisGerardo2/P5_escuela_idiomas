@@ -82,7 +82,6 @@ def test_02_contrato_abstracto_y_plantilla() -> None:
     assert e.cotizar_con_iva(1) == round(e.cotizar(1) * 1.16, 2)
 
 
-
 def test_03_encapsulacion_y_validacion() -> None:
     e = Presencial("  Uno  ", 100.0, 6)
     assert e.nombre == "Uno" and e.clave == "PRE-0001"
@@ -152,6 +151,7 @@ def test_08_totales_con_descuento() -> None:
     assert _sello(round(t.descuento() / esperado, 2)) == "5fb647f90d9dd85c4149"
     assert t.total() == round(t.subtotal() - t.descuento(), 2)
 
+
 def test_09_catalogo_agregacion() -> None:
     a, b, c = _trio()
     cat = OfertaAcademica(a, b)
@@ -190,7 +190,7 @@ def test_11_reglas_funcionales() -> None:
 def test_12_monitor_y_concurrencia() -> None:
     dia = [HOY]
     eventos = OyenteMemoria()
-    with ServicioIdiomas(reloj=lambda:dia[0]) as s:
+    with ServicioIdiomas(reloj=lambda: dia[0]) as s:
         s.suscribir(eventos)
         a, b, _ = _trio()
         s.registrar_curso(a)

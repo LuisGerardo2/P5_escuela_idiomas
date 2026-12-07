@@ -14,5 +14,5 @@ def info() -> dict[str, str]:
         "nombre": "Sistema de Gestión",
         "version": "1.0.0",
         "autor": "Luis Vargas",
-        "descripcion": "Sistema desarrollado en Python"
+        "descripcion": "Sistema desarrollado en Python",
     }
