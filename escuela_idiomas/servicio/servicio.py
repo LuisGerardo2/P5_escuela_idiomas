@@ -378,6 +378,9 @@ class ServicioIdiomas:
                 # Guarda la inscripción y sus líneas.
                 self._repo_inscripciones.guardar(inscripcion)
 
+            # Reconstruye el catálogo con los cursos almacenados en SQLite.
+            self.catalogo = OfertaAcademica(*self._repo_cursos.todos())
+
         return len(inscripciones)
 
     # ---------------------------------------------------------------- reportes

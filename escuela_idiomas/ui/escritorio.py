@@ -23,7 +23,11 @@ def main() -> None:
 
     # Utiliza una base de datos independiente para las pruebas del monitor,
     # evitando modificar los registros de la base de datos habitual.
+
     ruta = "datos_demo_monitor.db" if args.demo_monitor else "datos.db"
+    #"prueba_vacia.db"
+
+
 
     # Importación local: el controlador no depende de Tkinter.
     from ..ui.ventana import Ventana
