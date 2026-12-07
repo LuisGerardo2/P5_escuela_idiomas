@@ -122,7 +122,7 @@ class ServicioIdiomas:
         # HECHO TODO E15: implementar `ServicioIdiomas.alumnos`
         return self._repo_alumnos.todos()
 
-    def abrir(self, clave_alumno: str) -> Inscripcion:
+    def abrir(self, clave_alumno: str,fecha: date | None = None) -> Inscripcion:
         """Abre una inscripcion con la fecha del reloj inyectado."""
         # HECHO TODO E15: implementar `ServicioIdiomas.abrir`
         alumno = self._repo_alumnos.obtener(clave_alumno)
@@ -130,7 +130,7 @@ class ServicioIdiomas:
         if alumno is None:
             raise ValueError("Alumno inexistente")
 
-        inscripcion = Inscripcion(alumno, self._reloj())
+        inscripcion = Inscripcion(alumno, fecha if fecha is not None else self._reloj())
 
         self._repo_inscripciones.guardar(inscripcion)
 

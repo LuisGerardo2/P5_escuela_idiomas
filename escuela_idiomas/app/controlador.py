@@ -171,6 +171,29 @@ def poblar_demo(servicio: ServicioIdiomas) -> None:
     servicio.cambiar_estado(cerrada.clave, "CERRADA")
     cancelada = servicio.abrir(actores[0].clave)
     servicio.cambiar_estado(cancelada.clave, "CANCELADA")
+"""
+    # Inscripción abierta sin líneas para probar la cancelación.
+    abierta_antigua = servicio.abrir(
+        actores[0].clave,
+        date.today() - timedelta(days=2),
+    )
+
+    # Inscripción en curso para probar la alerta.
+    en_curso_antigua = servicio.abrir(
+        actores[1].clave,
+        date.today() - timedelta(days=8),
+    )
+
+    servicio.agregar_linea(
+        en_curso_antigua.clave,
+        ejemplos[2].clave,
+        2,
+    )
+
+    servicio.cambiar_estado(
+        en_curso_antigua.clave,
+        "EN_CURSO",
+    )"""
 
 
 def reloj_demo() -> date:
