@@ -6,6 +6,7 @@ p10_match.py (``match``).
 """
 
 from .elemento import Curso
+from ..funcional.reglas import Regla, de_tipo, precio_maximo
 
 
 class OfertaAcademica:
@@ -66,22 +67,20 @@ class OfertaAcademica:
         texto = criterios.get("texto")
         precio_max = criterios.get("precio_max")
 
-        cursos = self.__cursos.values()
-        resultado: list[Curso] = []
+        regla = Regla(lambda c: True)
 
-        for curso in cursos:
-            if isinstance(tipo, str) and curso.tipo != tipo:
-                continue
+        if isinstance(tipo, str):
+            regla = regla.y(de_tipo(tipo))
 
-            if isinstance(texto, str) and texto.lower() not in curso.nombre.lower():
-                continue
+        if isinstance(texto, str):
+            regla = regla.y(
+                Regla(lambda c: texto.lower() in c.nombre.lower())
+            )
 
-            if isinstance(precio_max, (int, float)) and curso.precio_base > precio_max:
-                continue
+        if isinstance(precio_max, (int, float)):
+            regla = regla.y(precio_maximo(precio_max))
 
-            resultado.append(curso)
-
-        return resultado
+        return list(filter(regla, self.__cursos.values()))
 
     def ordenados(self, por: str = "nombre", descendente: bool = False) -> list[Curso]:
         """Ordena por ``"nombre"``, ``"precio"`` o ``"clave"`` usando ``key=lambda``."""
