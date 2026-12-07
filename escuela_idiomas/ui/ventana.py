@@ -1,7 +1,7 @@
 """Ventana principal: composición de vistas y ciclo de eventos de Tkinter."""
 
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import messagebox, ttk
 
 from ..app.controlador import Controlador
 from .alumnos import VistaAlumnos
@@ -137,9 +137,7 @@ class Ventana:
             self.botones[nombre] = boton
 
         # Botón para generar un respaldo de las inscripciones.
-        ttk.Separator(menu, orient="horizontal").pack(
-            fill="x", padx=18, pady=12
-        )
+        ttk.Separator(menu, orient="horizontal").pack(fill="x", padx=18, pady=12)
 
         tk.Button(
             menu,
@@ -157,9 +155,7 @@ class Ventana:
         ).pack(fill="x", padx=12, pady=3)
 
         # Botón para generar un respaldo de las inscripciones.
-        ttk.Separator(menu, orient="horizontal").pack(
-            fill="x", padx=18, pady=12
-        )
+        ttk.Separator(menu, orient="horizontal").pack(fill="x", padx=18, pady=12)
 
         tk.Button(
             menu,
@@ -193,12 +189,12 @@ class Ventana:
 
     def respaldar(self) -> None:
 
-        ruta="respaldo.pkl"
+        ruta = "respaldo.pkl"
         cantidad = self.controlador.respaldar(ruta)
         messagebox.showinfo(
-                "Respaldo generado",
-                f"Se respaldaron {cantidad} inscripciones correctamente.",
-                parent=self.root,
+            "Respaldo generado",
+            f"Se respaldaron {cantidad} inscripciones correctamente.",
+            parent=self.root,
         )
 
         self.estado.set("Respaldo generado correctamente")
@@ -224,7 +220,6 @@ class Ventana:
         )
 
         self.estado.set("Respaldo restaurado correctamente")
-
 
     def sondear(self) -> None:
         """Vacía la cola cada 500 ms; ningún hilo externo toca widgets.

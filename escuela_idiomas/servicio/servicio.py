@@ -367,7 +367,6 @@ class ServicioIdiomas:
 
         with self._candado:
             for inscripcion in inscripciones:
-
                 # Guarda el alumno.
                 self._repo_alumnos.guardar(inscripcion.alumno)
 

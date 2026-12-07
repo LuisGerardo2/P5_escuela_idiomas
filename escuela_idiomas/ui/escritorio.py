@@ -25,9 +25,7 @@ def main() -> None:
     # evitando modificar los registros de la base de datos habitual.
 
     ruta = "datos_demo_monitor.db" if args.demo_monitor else "datos.db"
-    #"prueba_vacia.db"
-
-
+    # "prueba_vacia.db"
 
     # Importación local: el controlador no depende de Tkinter.
     from ..ui.ventana import Ventana

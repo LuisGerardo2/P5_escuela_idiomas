@@ -159,8 +159,8 @@ class Controlador:
             for t in self._s.inscripciones()
         ]
 
-    def respaldar(self,ruta:str)->int:
-        return  self._s.respaldar(ruta)
+    def respaldar(self, ruta: str) -> int:
+        return self._s.respaldar(ruta)
 
     def restaurar(self, ruta: str) -> int:
         """Solicita al servicio restaurar las inscripciones."""
