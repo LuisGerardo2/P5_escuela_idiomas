@@ -12,22 +12,38 @@ from ..modelo.transaccion import Inscripcion
 
 
 def respaldar(ruta: str | Path, inscripciones: list[Inscripcion]) -> int:
-    """Serializa la lista completa; devuelve cuántas se guardaron."""
+    """Serializa la lista completa; devuelve cuántas se guardaron.
+
+    Almacena las inscripciones en un archivo binario mediante pickle,
+    conservando sus atributos y las referencias entre objetos.
+    """
     # HECHO TODO E14: implementar `respaldar`
+
+    # Abre el archivo en modo de escritura binaria y garantiza
+    # su cierre al finalizar la operación.
     with Path(ruta).open("wb") as f:
         pickle.dump(inscripciones, f)
+
     return len(inscripciones)
 
 
 def restaurar(ruta: str | Path) -> list[Inscripcion]:
     """Lee un respaldo previo.
 
+    Deserializa los objetos almacenados y comprueba que el contenido
+    corresponda a una lista de inscripciones.
+
     Raises:
         TypeError: si el contenido no es una lista de Inscripcion.
     """
     # TODO E14: implementar `restaurar`
+
+    # Abre el archivo en modo de lectura binaria y recupera los objetos.
     with Path(ruta).open("rb") as f:
         datos = pickle.load(f)
+
+    # Valida tanto el tipo de la colección como el de sus elementos.
     if not isinstance(datos, list) or not all(isinstance(t, Inscripcion) for t in datos):
         raise TypeError("Respaldo inválido")
+
     return list(datos)
