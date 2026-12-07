@@ -362,11 +362,20 @@ class ServicioIdiomas:
             return respaldo.respaldar(ruta, self._repo_inscripciones.todos())
 
     def restaurar(self, ruta: str) -> int:
-        """Recupera las inscripciones de un respaldo y las guarda en SQLite."""
+        """Recupera las inscripciones y sus objetos relacionados."""
         inscripciones = respaldo.restaurar(ruta)
 
         with self._candado:
             for inscripcion in inscripciones:
+
+                # Guarda el alumno.
+                self._repo_alumnos.guardar(inscripcion.alumno)
+
+                # Guarda los cursos relacionados.
+                for linea in inscripcion.lineas:
+                    self._repo_cursos.guardar(linea.curso)
+
+                # Guarda la inscripción y sus líneas.
                 self._repo_inscripciones.guardar(inscripcion)
 
         return len(inscripciones)

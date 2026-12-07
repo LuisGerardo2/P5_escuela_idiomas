@@ -10,7 +10,6 @@ def main() -> None:
     """Inicializa el servicio, carga los datos de demostración
     y muestra en consola un resumen de los registros y reportes.
     """
-
     # Recupera la ruta proporcionada como argumento de ejecución.
     # Si no se especifica ninguna, utiliza datos.db por defecto.
     ruta = sys.argv[1] if len(sys.argv) > 1 else "datos.db"
@@ -19,7 +18,7 @@ def main() -> None:
     # la apertura y el cierre de la conexión con la base de datos.
     with ServicioIdiomas(ruta) as servicio:
         # Carga los datos de demostración mediante el servicio.
-        poblar_demo(servicio)
+        #poblar_demo(servicio)
 
         # Inicializa el controlador para consultar los datos
         # sin acceder directamente a los repositorios.
