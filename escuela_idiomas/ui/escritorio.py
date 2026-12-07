@@ -33,8 +33,8 @@ def main() -> None:
     from ..ui.ventana import Ventana
 
     # Sembrar con fecha real antes de adelantar el reloj de demostración.
-    #with ServicioIdiomas(ruta) as servicio:
-        #poblar_demo(servicio)
+    with ServicioIdiomas(ruta) as servicio:
+        poblar_demo(servicio)
 
     # Inicializa el servicio con el reloj correspondiente al modo de ejecución.
     # El context manager administra la conexión y la detención del monitor.

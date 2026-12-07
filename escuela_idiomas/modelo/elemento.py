@@ -340,6 +340,7 @@ class Intensivo(Certificable, ConMaterial, Curso):
     y el material didáctico en un mismo curso.
     """
 
+
     # HECHO TODO E05: declarar las capacidades que hereda y su orden (§6 y prueba 05)
 
     # Prefijo que identifica a los cursos intensivos.
