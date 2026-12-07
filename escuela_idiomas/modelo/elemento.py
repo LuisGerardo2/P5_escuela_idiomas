@@ -92,6 +92,7 @@ class Curso(Tarifable):
 
     @abstractmethod
     def valor_atributo(self) -> int:
+
         """Valor del atributo distintivo del subtipo (para persistencia)."""
 
     def _calcular(self, dias: int) -> float:

@@ -42,8 +42,9 @@ de Booch o la especificación, cómo lo detectaste (prueba sellada, mypy, traza 
 |---|---|---|---|---|---|
 | 1 |E03|Que en ves de un string devolviera el numero de la clave|Rompia lo ya diseñado en el diagrama|Leyendo el código y el diagrama|Ajuste el valor de retorno |
 | 2 |E05| Hacía que devolvieran otro tipo y la implementacion no consideraba la privacidad de los atributos|Rompia el diseño y no respetaba lo que ya esta diseñado|Creando objetos en el mismo documento |Se ajustaron los tipos y se nombro correctamente a los atributos. |
-| 3 |EO5|No llamaba correctamente a los metodos recargo de cada capacidad pues llamaba al de Curso en ves de al de cada capacidad. No considero MRO.|Rompia el polimorfismo y daba datos erroneos.|Creando objetos y accediendo a sus metodos para ver sus respuesta o los datos de retorno|Cambiar el orden de la herencia para que llame primero al metodo de la capacidad.                                                                  |
-| 4 |E06|Llamaba de manera incorrecta a la clase clave|Utilizaba clave como un objeto de clase Clave cuando era un String lo cual no permitia el uso de sus metodos, ademas de renombrar una importación igual que el parametro del inicializador lo que provoco problemas.|Creando objetos de ese tipo en el mismo archivo.|Se renombro correctamente la importación|
+| 3 |E05|Proponia forzamente cambiar la implementacion de recargo en Intensivo|Las espificaciones dejaron muy en claro que tenia que ser explicitó|Leyendo el código|Resolverlo explicitamente|
+| 4 |EO5|No llamaba correctamente a los métodos recargo de cada capacidad pues llamaba al de Curso en ves de al de cada capacidad. No considero MRO.|Rompia el polimorfismo y daba datos erroneos.|Creando objetos y accediendo a sus metodos para ver sus respuesta o los datos de retorno|Cambiar el orden de la herencia para que llame primero al metodo de la capacidad.                                                                  |
+| 5 |E06|Llamaba de manera incorrecta a la clase clave|Utilizaba clave como un objeto de clase Clave cuando era un String lo cual no permitia el uso de sus metodos, ademas de renombrar una importación igual que el parametro del inicializador lo que provoco problemas.|Creando objetos de ese tipo en el mismo archivo.|Se renombro correctamente la importación|
 
 ## 3. Deducciones propias (sin IA)
 
@@ -57,8 +58,6 @@ colisión, descuentos, transiciones, tabla `lineas`): procedimiento seguido y pr
 |Colisión|Dado que ambas clases tiene el metodo recargo, se debe redifinir o elegir uno explicitamente.|Dado que son dos capacidades que agregar un nivel de recargo se decidio redifinir el metodo usando en su implementación la suma de recargos de ambas capacidades.|Se probo la hipotesis en una ecuación, lo cual me permitio comprobar que era el camino correcto y obtener la escala con una sola ecuación, dichos resultados se comprobaron sustituyendolos en las otras ecuacuiones. El valor de recargo es de 0.22 |
 |Descuentos|Una regla de 3, usando la proporcionalidad para saber cuál |Para 2,000 considerando que es el 100% y si con Plata sale en 1,900, hago la operación 1,900*100/2,000 y el resultado se lo resto a 100 para ver el porcentaje de descuento|Para plata me salio 5% y en Oro 10% |
 |Tabla lineas|En una tabla ya no se debe guardar información duplicada, se debe manter la integridad referencial entre los registros.<br>Dado que una linea, su existencia depende de una inscripción se deduce que es una entidad debil.<br/>|Para evitar la duplicidad de información esta tabla se enfoca en conservar la relacion entre la inscripción y curso, dando como resultado un atributo de esta relación que seria el numero de dias  | |
-| | | | |
-| | | | |
 
 ## 4. Declaración
 

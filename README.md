@@ -27,21 +27,29 @@ python -m escuela_idiomas.ui.escritorio    # ejecuta tu interfaz
 ```
 
 ## Video de demostración (OBLIGATORIO)
-Enlace: **<pega aquí el enlace al video de máximo 5 minutos>**
+Enlace: https://drive.google.com/file/d/1ULnvRL_LX1rbhOghtqW13QDo6jcJo23i/view?usp=sharing
 
 ## Justificación de la tecnología de UI
-<Explica qué tecnología elegiste, por qué, y cómo llevas los eventos del hilo monitor al hilo de UI.>
+Tkinter se seleccionó porque está incluido en la biblioteca estándar de Python, así que no requiere instalar dependencias extra y permite crear con facilidad una interfaz de escritorio. También noté que algunos compañeros que optaron por tecnologías web enfrentaron más complicaciones durante el desarrollo, por lo que estimé que Tkinter era una opción más simple y apropiada para el alcance del proyecto.
+
+La comunicación de los eventos entre el hilo del monitor y el de la interfaz se realiza mediante OyenteCola y el método after() de Tkinter, que hace posible revisar los eventos de forma periódica y actualizar la interfaz de manera segura.
 
 ## Decisiones de diseño
 <Describe al menos 5 decisiones: p. ej. por qué `Linea` es anidada, cómo resolviste la colisión de
 `recargo()`, por qué `Nivel` es Singleton, cómo garantizas que la UI no ejecuta SQL.>
 
 ## Decisiones deducidas (pensamiento crítico)
-<La especificación NO da las fórmulas cerradas: da ejemplos resueltos (§6 del DOCX) y las pruebas
-comparan huellas selladas. Para cada constante o regla deducida (ESCALA de cada subtipo, recargos,
-regla de colisión, descuentos, tabla de transiciones, tabla `lineas`), escribe: hipótesis inicial,
-ejemplos con los que la contrastaste, prueba que la confirmó y, si la hubo, la respuesta errónea de
-un LLM y cómo la detectaste.>
+Escalas y recargos. Se plantearon sistemas de ecuaciones que contemplaban la multiplicación y la división del atributo por la escala. Se resolvieron por igualación y se seleccionó la fórmula cuyo resultado era una escala entera. Los resultados se comprobaron con los demás ejemplos y las pruebas selladas.
+
+Factor. Se dedujo que corresponde a uno más el cociente entre el atributo y su escala. Se generalizó en Curso para evitar duplicar código.
+
+Regla de colisión. Se sumaron los recargos de ambas capacidades, obteniendo un 22 %, y se comprobó el resultado mediante las ecuaciones. Se ajustaron las propuestas del LLM que no consideraban correctamente el MRO.
+
+Descuentos. Los descuentos se obtuvieron aplicando una regla de tres: Básico (0 %), Plata (5 %) y Oro (10 %).
+
+Tabla de transiciones. Se tomó como referencia un proyecto previo y se estableció que las inscripciones solo pueden avanzar de estado. ABIERTA puede pasar a EN_CURSO o CANCELADA, mientras que EN_CURSO puede cambiar a CERRADA o CANCELADA; estos dos últimos corresponden a estados terminales.
+
+Tabla lineas. Se consideró una entidad débil, cuya clave primaria está compuesta por las claves foráneas de inscripción y curso para impedir duplicados. Se comprobó que los días sean números enteros mayores o iguales a uno. Se aplicó ON DELETE CASCADE para inscripciones, ON DELETE RESTRICT para cursos y ON UPDATE CASCADE para ambas claves.
 
 ## Capturas
 <Inserta capturas de la UI mostrando los 4 estados y una alerta del monitor.>
